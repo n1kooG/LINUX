@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fase 2 — Dominio del shell · Linux Curso</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,700;1,400&family=Syne:wght@400;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<nav class="topnav">
+  <a href="index.html" class="topnav-logo">linux<span>.curso</span></a>
+  <div class="topnav-links">
+    <a href="fase0.html">Fase 0</a>
+    <a href="fase1.html">Fase 1</a>
+    <a href="fase2.html" class="active">Fase 2</a>
+    <a href="fase3.html">Fase 3</a>
+    <a href="fase4.html">Fase 4</a>
+    <a href="fase5.html">Fase 5</a>
+  </div>
+  <a href="index.html" class="topnav-home">← Inicio</a>
+</nav>
+<div class="page-wrap">
+  <aside class="sidebar">
+    <div class="sidebar-section">Fase 2</div>
+    <a href="#mod05" class="active"><span class="mod-num">05</span>Bash scripting</a>
+    <a href="#mod06"><span class="mod-num">06</span>Text tools</a>
+    <a href="#mod07"><span class="mod-num">07</span>Procesos y señales</a>
+    <a href="#mod08"><span class="mod-num">08</span>Neovim como IDE</a>
+    <div class="sidebar-section">Progreso</div>
+    <div style="padding:0 1rem 1rem">
+      <div class="progress-bar"><div class="progress-fill" style="width:0%"></div></div>
+      <div style="font-size:11px;color:var(--muted);font-family:var(--mono)">0 / 8 quizzes</div>
+    </div>
+  </aside>
+  <main class="content">
+    <div class="phase-hero">
+      <div class="phase-tag">● Fase 2 · Semanas 4–6</div>
+      <h1 class="phase-title">Dominio del <span>shell</span></h1>
+      <p class="phase-desc">Con los fundamentos de la Fase 1, ahora vas a construir habilidades reales: scripts que automatizan tareas, herramientas de texto que procesan datos en segundos, control total de procesos y Neovim como tu IDE principal.</p>
+      <div class="phase-meta">
+        <div class="phase-meta-item">📅 <strong>3 semanas</strong> estimadas</div>
+        <div class="phase-meta-item">📦 <strong>4 módulos</strong></div>
+        <div class="phase-meta-item">🧪 <strong>8 quizzes</strong></div>
+      </div>
+    </div>
+
+    <!-- MOD 05 -->
+    <section class="module" id="mod05">
+      <div class="module-header">
+        <span class="module-number">MOD 05</span>
+        <div>
+          <div class="module-title">Bash scripting avanzado</div>
+          <div class="module-subtitle">Automatizá todo lo que hacés más de una vez</div>
+        </div>
+      </div>
+      <div class="prose"><p>Un script de Bash bien escrito puede ahorrarte horas de trabajo repetitivo. La clave es tratar los scripts como código real: con manejo de errores, variables tipadas, funciones reutilizables y documentación.</p></div>
+
+      <h3 class="section-title">Estructura de un script profesional</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><span class="code-label">template de script robusto</span><button class="copy-btn">copiar</button></div>
+        <pre><code><span class="tok-out">#!/usr/bin/env bash</span>
+<span class="tok-comment"># deploy.sh — script de deploy con buenas prácticas</span>
+
+<span class="tok-comment"># Opciones de seguridad — SIEMPRE al inicio</span>
+<span class="tok-cmd">set</span> <span class="tok-flag">-euo</span> pipefail
+<span class="tok-comment"># -e: salir si cualquier comando falla</span>
+<span class="tok-comment"># -u: error si usás una variable sin definir</span>
+<span class="tok-comment"># -o pipefail: un pipe falla si cualquier comando en él falla</span>
+
+<span class="tok-comment"># Variables con valores por defecto</span>
+<span class="tok-var">DEPLOY_ENV</span>=<span class="tok-string">"${1:-production}"</span>
+<span class="tok-var">TIMEOUT</span>=<span class="tok-string">"${DEPLOY_TIMEOUT:-300}"</span>
+<span class="tok-var">LOG_FILE</span>=<span class="tok-string">"/var/log/deploy-$(date +%Y%m%d_%H%M%S).log"</span>
+
+<span class="tok-comment"># Colores para output</span>
+<span class="tok-var">RED</span>=<span class="tok-string">'\033[0;31m'</span>
+<span class="tok-var">GREEN</span>=<span class="tok-string">'\033[0;32m'</span>
+<span class="tok-var">NC</span>=<span class="tok-string">'\033[0m'</span>  <span class="tok-comment"># No Color</span>
+
+<span class="tok-comment"># Funciones de logging</span>
+log_info()  { <span class="tok-cmd">echo</span> <span class="tok-flag">-e</span> <span class="tok-string">"${GREEN}[INFO]${NC} $*"</span> | <span class="tok-cmd">tee</span> <span class="tok-flag">-a</span> <span class="tok-string">"$LOG_FILE"</span>; }
+log_error() { <span class="tok-cmd">echo</span> <span class="tok-flag">-e</span> <span class="tok-string">"${RED}[ERROR]${NC} $*"</span> >&2 | <span class="tok-cmd">tee</span> <span class="tok-flag">-a</span> <span class="tok-string">"$LOG_FILE"</span>; }
+
+<span class="tok-comment"># Trap para limpiar si el script falla</span>
+cleanup() {
+  local exit_code=$?
+  <span class="tok-cmd">if</span> [[ $exit_code -ne 0 ]]; then
+    log_error <span class="tok-string">"Script falló con código $exit_code"</span>
+  <span class="tok-cmd">fi</span>
+}
+<span class="tok-cmd">trap</span> cleanup EXIT
+
+<span class="tok-comment"># Función principal</span>
+main() {
+  log_info <span class="tok-string">"Iniciando deploy en ambiente: $DEPLOY_ENV"</span>
+
+  <span class="tok-comment"># Verificar prerequisitos</span>
+  <span class="tok-cmd">command</span> <span class="tok-flag">-v</span> docker &>/dev/null || { log_error <span class="tok-string">"Docker no encontrado"</span>; <span class="tok-cmd">exit</span> 1; }
+
+  log_info <span class="tok-string">"Deploy completado exitosamente"</span>
+}
+
+main <span class="tok-string">"$@"</span></code></pre>
+      </div>
+
+      <h3 class="section-title">Condicionales, loops y arrays</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><span class="code-label">control de flujo</span><button class="copy-btn">copiar</button></div>
+        <pre><code><span class="tok-comment"># Condicionales — usá [[ ]] (doble corchete, más robusto que [ ])</span>
+<span class="tok-cmd">if</span> [[ <span class="tok-string">"$ENV"</span> == <span class="tok-string">"prod"</span> ]]; then
+  <span class="tok-cmd">echo</span> <span class="tok-string">"producción"</span>
+<span class="tok-cmd">elif</span> [[ <span class="tok-string">"$ENV"</span> == <span class="tok-string">"staging"</span> ]]; then
+  <span class="tok-cmd">echo</span> <span class="tok-string">"staging"</span>
+<span class="tok-cmd">else</span>
+  <span class="tok-cmd">echo</span> <span class="tok-string">"otro"</span>
+<span class="tok-cmd">fi</span>
+
+<span class="tok-comment"># Comparaciones numéricas</span>
+[[ $count <span class="tok-flag">-gt</span> 10 ]]   <span class="tok-comment"># greater than</span>
+[[ $count <span class="tok-flag">-lt</span> 10 ]]   <span class="tok-comment"># less than</span>
+[[ $count <span class="tok-flag">-eq</span> 0 ]]    <span class="tok-comment"># equal</span>
+[[ $count <span class="tok-flag">-ne</span> 0 ]]    <span class="tok-comment"># not equal</span>
+
+<span class="tok-comment"># Verificar archivos y directorios</span>
+[[ <span class="tok-flag">-f</span> <span class="tok-string">"$file"</span> ]]     <span class="tok-comment"># existe y es archivo regular</span>
+[[ <span class="tok-flag">-d</span> <span class="tok-string">"$dir"</span> ]]      <span class="tok-comment"># existe y es directorio</span>
+[[ <span class="tok-flag">-x</span> <span class="tok-string">"$bin"</span> ]]      <span class="tok-comment"># existe y es ejecutable</span>
+[[ <span class="tok-flag">-z</span> <span class="tok-string">"$var"</span> ]]      <span class="tok-comment"># string vacío</span>
+[[ <span class="tok-flag">-n</span> <span class="tok-string">"$var"</span> ]]      <span class="tok-comment"># string no vacío</span>
+
+<span class="tok-comment"># Arrays</span>
+<span class="tok-var">frutas</span>=(<span class="tok-string">"manzana"</span> <span class="tok-string">"banana"</span> <span class="tok-string">"kiwi"</span>)
+<span class="tok-cmd">echo</span> <span class="tok-string">"${frutas[0]}"</span>            <span class="tok-comment"># primer elemento</span>
+<span class="tok-cmd">echo</span> <span class="tok-string">"${#frutas[@]}"</span>           <span class="tok-comment"># longitud del array</span>
+<span class="tok-cmd">for</span> fruta <span class="tok-cmd">in</span> <span class="tok-string">"${frutas[@]}"</span>; <span class="tok-cmd">do</span>
+  <span class="tok-cmd">echo</span> <span class="tok-string">"  → $fruta"</span>
+<span class="tok-cmd">done</span>
+
+<span class="tok-comment"># Loop con range</span>
+<span class="tok-cmd">for</span> i <span class="tok-cmd">in</span> {1..10}; <span class="tok-cmd">do</span> <span class="tok-cmd">echo</span> $i; <span class="tok-cmd">done</span>
+
+<span class="tok-comment"># While loop</span>
+<span class="tok-var">count</span>=0
+<span class="tok-cmd">while</span> [[ $count <span class="tok-flag">-lt</span> 5 ]]; <span class="tok-cmd">do</span>
+  <span class="tok-cmd">echo</span> <span class="tok-string">"count: $count"</span>
+  <span class="tok-cmd">((count++))</span>
+<span class="tok-cmd">done</span></code></pre>
+      </div>
+
+      <h3 class="section-title">Funciones y manejo de argumentos</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><span class="code-label">funciones y getopts</span><button class="copy-btn">copiar</button></div>
+        <pre><code><span class="tok-comment"># Funciones — variables locales con local</span>
+calcular_suma() {
+  <span class="tok-cmd">local</span> <span class="tok-var">a</span>=$1
+  <span class="tok-cmd">local</span> <span class="tok-var">b</span>=$2
+  <span class="tok-cmd">echo</span> $(( a + b ))     <span class="tok-comment"># retorna por stdout</span>
+}
+<span class="tok-var">resultado</span>=$(calcular_suma 5 3)
+<span class="tok-cmd">echo</span> <span class="tok-string">"$resultado"</span>       <span class="tok-out"># 8</span>
+
+<span class="tok-comment"># Variables especiales en scripts</span>
+<span class="tok-comment"># $0 = nombre del script</span>
+<span class="tok-comment"># $1, $2... = argumentos posicionales</span>
+<span class="tok-comment"># $@ = todos los argumentos como array</span>
+<span class="tok-comment"># $# = número de argumentos</span>
+<span class="tok-comment"># $? = exit code del último comando</span>
+<span class="tok-comment"># $$ = PID del script actual</span>
+
+<span class="tok-comment"># Parsear flags con getopts</span>
+parse_args() {
+  <span class="tok-cmd">while</span> <span class="tok-cmd">getopts</span> <span class="tok-string">"e:v"</span> opt; <span class="tok-cmd">do</span>
+    <span class="tok-cmd">case</span> $opt <span class="tok-cmd">in</span>
+      e) <span class="tok-var">ENV</span>=<span class="tok-string">"$OPTARG"</span> ;;    <span class="tok-comment"># -e prod</span>
+      v) <span class="tok-var">VERBOSE</span>=<span class="tok-cmd">true</span> ;;      <span class="tok-comment"># -v (flag booleano)</span>
+      ?) <span class="tok-cmd">echo</span> <span class="tok-string">"Opción inválida: -$OPTARG"</span>; <span class="tok-cmd">exit</span> 1 ;;
+    <span class="tok-cmd">esac</span>
+  <span class="tok-cmd">done</span>
+}
+parse_args <span class="tok-string">"$@"</span></code></pre>
+      </div>
+
+      <div class="quiz" id="q05a">
+        <div class="quiz-title">Quiz — Módulo 05</div>
+        <div class="quiz-q">¿Para qué sirve <code>set -euo pipefail</code> al inicio de un script Bash?</div>
+        <div class="quiz-opts">
+          <button class="quiz-opt" onclick="answerQuiz('q05a',0,0,'Correcto. -e hace que el script termine si cualquier comando falla, -u genera error si se usa una variable no definida, y -o pipefail hace que un pipeline falle si cualquier comando en él falla. Juntos previenen que el script continúe silenciosamente ante errores.')">A) Son opciones de seguridad: el script termina si un comando falla (-e), si usa variables sin definir (-u), o si falla algo en un pipe (-o pipefail)</button>
+          <button class="quiz-opt" onclick="answerQuiz('q05a',1,0,'Incorrecto. set -euo pipefail no tiene nada que ver con permisos ni con ejecutar como root.')">B) Configuran el script para correr con privilegios elevados sin pedir contraseña</button>
+          <button class="quiz-opt" onclick="answerQuiz('q05a',2,0,'Incorrecto. No existe un modo debug de Bash llamado así. El modo debug en Bash se activa con set -x.')">C) Activan el modo debug que imprime cada comando antes de ejecutarlo</button>
+        </div>
+        <div class="quiz-feedback"></div>
+        <button class="quiz-reset">reintentar</button>
+      </div>
+
+      <div class="exercise">
+        <div class="exercise-label">Ejercicio práctico</div>
+        <p>Escribí un script <code class="inline">backup.sh</code> que tome como argumento un directorio, verifique que existe, cree un archivo <code class="inline">.tar.gz</code> con la fecha actual en el nombre, y muestre cuánto espacio ocupa el backup generado. Usá <code class="inline">set -euo pipefail</code> y una función <code class="inline">log_info</code>.</p>
+      </div>
+    </section>
+
+    <hr class="mod-divider">
+
+    <!-- MOD 06 -->
+    <section class="module" id="mod06">
+      <div class="module-header">
+        <span class="module-number">MOD 06</span>
+        <div>
+          <div class="module-title">grep, awk, sed, find y jq</div>
+          <div class="module-subtitle">Procesamiento de texto y datos como un senior</div>
+        </div>
+      </div>
+      <div class="prose"><p>Estas herramientas son el motor de cualquier pipeline de procesamiento de datos en Linux. Con ellas podés analizar logs, transformar CSV, procesar JSON y automatizar tareas que de otra forma requerirían un script de Python completo.</p>
+      <p>Antes de entrar a cada herramienta, hay que entender <strong>expresiones regulares (regex)</strong>: el lenguaje de patrones que grep, sed y awk comparten. Sin regex, estas herramientas son torpes. Con regex, son quirúrgicas.</p></div>
+
+      <h3 class="section-title">Expresiones regulares — la base de grep, sed y awk</h3>
+      <div class="prose"><p>Una regex es un patrón que describe texto. No es un lenguaje de programación, es un <em>lenguaje de patrones</em>. Lo mismo que aprendés acá funciona en grep, sed, awk, Python, JavaScript, Ruby y casi cualquier herramienta de texto.</p></div>
+
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">regex</span><span class="code-label">Metacaracteres fundamentales</span><button class="copy-btn">copiar</button></div>
+        <pre><code><span class="tok-comment"># ANCLAS — dónde aparece el patrón</span>
+<span class="tok-string">^texto</span>      <span class="tok-comment"># línea que EMPIEZA con "texto"</span>
+<span class="tok-string">texto$</span>      <span class="tok-comment"># línea que TERMINA con "texto"</span>
+<span class="tok-string">^$</span>          <span class="tok-comment"># línea vacía</span>
+
+<span class="tok-comment"># CUANTIFICADORES — cuántas veces</span>
+<span class="tok-string">a*</span>          <span class="tok-comment"># cero o más "a"</span>
+<span class="tok-string">a+</span>          <span class="tok-comment"># una o más "a"  (solo en ERE: grep -E, awk)</span>
+<span class="tok-string">a?</span>          <span class="tok-comment"># cero o una "a" (solo en ERE)</span>
+<span class="tok-string">a{3}</span>        <span class="tok-comment"># exactamente 3 "a"</span>
+<span class="tok-string">a{2,5}</span>      <span class="tok-comment"># entre 2 y 5 "a"</span>
+
+<span class="tok-comment"># CLASES DE CARACTERES</span>
+<span class="tok-string">.</span>           <span class="tok-comment"># cualquier carácter (excepto newline)</span>
+<span class="tok-string">[abc]</span>       <span class="tok-comment"># a, b o c</span>
+<span class="tok-string">[a-z]</span>       <span class="tok-comment"># cualquier letra minúscula</span>
+<span class="tok-string">[0-9]</span>       <span class="tok-comment"># cualquier dígito</span>
+<span class="tok-string">[^abc]</span>      <span class="tok-comment"># NEGACIÓN: cualquier cosa menos a, b, c</span>
+<span class="tok-string">[a-zA-Z0-9]</span> <span class="tok-comment"># alfanumérico</span>
+
+<span class="tok-comment"># CLASES POSIX (portables entre sistemas)</span>
+<span class="tok-string">[:digit:]</span>   <span class="tok-comment"># = [0-9]</span>
+<span class="tok-string">[:alpha:]</span>   <span class="tok-comment"># letras</span>
+<span class="tok-string">[:space:]</span>   <span class="tok-comment"># espacios, tabs, newlines</span>
+<span class="tok-string">[:upper:]</span>   <span class="tok-comment"># mayúsculas</span>
+
+<span class="tok-comment"># ALTERNACIÓN Y GRUPOS (solo en ERE)</span>
+<span class="tok-string">cat|dog</span>     <span class="tok-comment"># "cat" o "dog"</span>
+<span class="tok-string">(foo|bar)s</span>  <span class="tok-comment"># "foos" o "bars"</span>
+<span class="tok-string">(ab)+</span>       <span class="tok-comment"># "ab", "abab", "ababab"...</span></code></pre>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">regex</span><span class="code-label">Patrones reales que vas a usar siempre</span><button class="copy-btn">copiar</button></div>
+        <pre><code><span class="tok-comment"># IPs</span>
+<span class="tok-string">[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}</span>
+
+<span class="tok-comment"># Emails (simplificado)</span>
+<span class="tok-string">[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}</span>
+
+<span class="tok-comment"># Fechas ISO (2025-01-15)</span>
+<span class="tok-string">[0-9]{4}-[0-9]{2}-[0-9]{2}</span>
+
+<span class="tok-comment"># URLs HTTP/HTTPS</span>
+<span class="tok-string">https?://[a-zA-Z0-9./%-]+</span>
+
+<span class="tok-comment"># Líneas que empiezan con #  (comentarios)</span>
+<span class="tok-string">^#</span>
+
+<span class="tok-comment"># Líneas vacías o solo espacios</span>
+<span class="tok-string">^[[:space:]]*$</span>
+
+<span class="tok-comment"># Números de puerto</span>
+<span class="tok-string">:[0-9]{2,5}\b</span></code></pre>
+      </div>
+
+      <div class="info-box">
+        <strong>BRE vs ERE</strong><br>
+        Hay dos dialectos de regex en Unix. <strong>BRE</strong> (Basic Regular Expressions) es el default de grep y sed — los cuantificadores <code>+</code>, <code>?</code> y los grupos <code>()</code> necesitan backslash: <code>\+</code>, <code>\?</code>, <code>\(</code>. <strong>ERE</strong> (Extended) es lo que activa <code>grep -E</code> o <code>egrep</code>, y es lo que usa awk nativamente. En ERE, <code>+</code>, <code>?</code> y <code>()</code> funcionan directamente. Recomendación: usa siempre <code>grep -E</code> para no volverte loco con los backslashes.
+      </div>
+
+      <h3 class="section-title">grep — filtrar líneas</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><span class="code-label">grep — búsqueda de patrones</span><button class="copy-btn">copiar</button></div>
+        <pre><code><span class="tok-comment"># Básico</span>
+<span class="tok-cmd">grep</span> <span class="tok-string">"error"</span> app.log               <span class="tok-comment"># líneas que contienen "error"</span>
+<span class="tok-cmd">grep</span> <span class="tok-flag">-i</span> <span class="tok-string">"error"</span> app.log            <span class="tok-comment"># case insensitive</span>
+<span class="tok-cmd">grep</span> <span class="tok-flag">-v</span> <span class="tok-string">"DEBUG"</span> app.log            <span class="tok-comment"># EXCLUIR líneas con DEBUG</span>
+<span class="tok-cmd">grep</span> <span class="tok-flag">-n</span> <span class="tok-string">"error"</span> app.log            <span class="tok-comment"># con número de línea</span>
+<span class="tok-cmd">grep</span> <span class="tok-flag">-c</span> <span class="tok-string">"error"</span> app.log            <span class="tok-comment"># contar coincidencias</span>
+<span class="tok-cmd">grep</span> <span class="tok-flag">-r</span> <span class="tok-string">"TODO"</span> ./src/              <span class="tok-comment"># recursivo en directorio</span>
+<span class="tok-cmd">grep</span> <span class="tok-flag">-l</span> <span class="tok-string">"TODO"</span> ./src/*.py          <span class="tok-comment"># solo nombres de archivos</span>
+
+<span class="tok-comment"># Con contexto (útil para logs)</span>
+<span class="tok-cmd">grep</span> <span class="tok-flag">-A 3</span> <span class="tok-string">"ERROR"</span> app.log          <span class="tok-comment"># 3 líneas después del match</span>
+<span class="tok-cmd">grep</span> <span class="tok-flag">-B 3</span> <span class="tok-string">"ERROR"</span> app.log          <span class="tok-comment"># 3 líneas antes</span>
+<span class="tok-cmd">grep</span> <span class="tok-flag">-C 3</span> <span class="tok-string">"ERROR"</span> app.log          <span class="tok-comment"># 3 antes y después</span>
+
+<span class="tok-comment"># Regex extendido (más poderoso)</span>
+<span class="tok-cmd">grep</span> <span class="tok-flag">-E</span> <span class="tok-string">"ERROR|FATAL"</span> app.log     <span class="tok-comment"># OR entre patrones</span>
+<span class="tok-cmd">grep</span> <span class="tok-flag">-E</span> <span class="tok-string">"^2025-01-[0-9]{2}"</span> app.log <span class="tok-comment"># logs de enero 2025</span>
+<span class="tok-cmd">grep</span> <span class="tok-flag">-E</span> <span class="tok-string">"[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}"</span> access.log</code></pre>
+      </div>
+
+      <h3 class="section-title">awk — procesar columnas y calcular</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><span class="code-label">awk — el procesador de texto más poderoso</span><button class="copy-btn">copiar</button></div>
+        <pre><code><span class="tok-comment"># awk procesa línea por línea, dividiendo en campos ($1, $2...)</span>
+<span class="tok-comment"># $0 = línea completa, $NF = último campo, NR = número de línea</span>
+
+<span class="tok-comment"># Imprimir columnas específicas del output de ps</span>
+<span class="tok-cmd">ps</span> aux | <span class="tok-cmd">awk</span> <span class="tok-string">'{print $1, $2, $11}'</span>   <span class="tok-comment"># usuario, PID, comando</span>
+
+<span class="tok-comment"># Filtrar y procesar</span>
+<span class="tok-cmd">ps</span> aux | <span class="tok-cmd">awk</span> <span class="tok-string">'$3 > 50 {print $2, $3, $11}'</span>  <span class="tok-comment"># procesos con CPU > 50%</span>
+
+<span class="tok-comment"># Cambiar separador de campo</span>
+<span class="tok-cmd">awk</span> <span class="tok-flag">-F:</span> <span class="tok-string">'{print $1, $3}'</span> /etc/passwd  <span class="tok-comment"># usuario y UID</span>
+<span class="tok-cmd">awk</span> <span class="tok-flag">-F,</span> <span class="tok-string">'{print $2}'</span> datos.csv        <span class="tok-comment"># segunda columna de CSV</span>
+
+<span class="tok-comment"># Sumar columnas (muy útil para logs)</span>
+<span class="tok-cmd">awk</span> <span class="tok-string">'{sum += $5} END {print "Total bytes:", sum}'</span> access.log
+
+<span class="tok-comment"># Contar ocurrencias</span>
+<span class="tok-cmd">awk</span> <span class="tok-string">'{count[$1]++} END {for(ip in count) print count[ip], ip}'</span> access.log | <span class="tok-cmd">sort</span> <span class="tok-flag">-rn</span>
+
+<span class="tok-comment"># Imprimir entre dos patrones</span>
+<span class="tok-cmd">awk</span> <span class="tok-string">'/START/,/END/ {print}'</span> archivo.txt</code></pre>
+      </div>
+
+      <h3 class="section-title">sed — editar streams de texto</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><span class="code-label">sed — buscar y reemplazar en streams</span><button class="copy-btn">copiar</button></div>
+        <pre><code><span class="tok-comment"># Reemplazar texto (s/buscar/reemplazar/flags)</span>
+<span class="tok-cmd">sed</span> <span class="tok-string">'s/foo/bar/'</span> archivo.txt       <span class="tok-comment"># primera ocurrencia por línea</span>
+<span class="tok-cmd">sed</span> <span class="tok-string">'s/foo/bar/g'</span> archivo.txt      <span class="tok-comment"># todas las ocurrencias (global)</span>
+<span class="tok-cmd">sed</span> <span class="tok-string">'s/foo/bar/gi'</span> archivo.txt     <span class="tok-comment"># global + case insensitive</span>
+
+<span class="tok-comment"># Editar en el lugar (-i = in-place)</span>
+<span class="tok-cmd">sed</span> <span class="tok-flag">-i</span> <span class="tok-string">'s/version = "1.0"/version = "2.0"/'</span> config.toml
+<span class="tok-cmd">sed</span> <span class="tok-flag">-i.bak</span> <span class="tok-string">'s/old/new/g'</span> archivo  <span class="tok-comment"># con backup (.bak)</span>
+
+<span class="tok-comment"># Eliminar líneas</span>
+<span class="tok-cmd">sed</span> <span class="tok-string">'/^#/d'</span> config.txt             <span class="tok-comment"># eliminar comentarios</span>
+<span class="tok-cmd">sed</span> <span class="tok-string">'/^$/d'</span> archivo.txt            <span class="tok-comment"># eliminar líneas vacías</span>
+<span class="tok-cmd">sed</span> <span class="tok-string">'5d'</span> archivo.txt               <span class="tok-comment"># eliminar línea 5</span>
+
+<span class="tok-comment"># Imprimir líneas específicas</span>
+<span class="tok-cmd">sed</span> <span class="tok-flag">-n</span> <span class="tok-string">'10,20p'</span> archivo.txt        <span class="tok-comment"># líneas 10 a 20</span>
+<span class="tok-cmd">sed</span> <span class="tok-flag">-n</span> <span class="tok-string">'/ERROR/p'</span> app.log           <span class="tok-comment"># solo líneas con ERROR</span>
+
+<span class="tok-comment"># Caso de uso real: cambiar URL de API en múltiples archivos</span>
+<span class="tok-cmd">find</span> ./src <span class="tok-flag">-name</span> <span class="tok-string">"*.js"</span> <span class="tok-flag">-exec</span> <span class="tok-cmd">sed</span> <span class="tok-flag">-i</span> <span class="tok-string">'s|api.dev.com|api.prod.com|g'</span> {} +</code></pre>
+      </div>
+
+      <h3 class="section-title">jq — procesar JSON desde la terminal</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><span class="code-label">jq — el grep/awk para JSON</span><button class="copy-btn">copiar</button></div>
+        <pre><code><span class="tok-comment"># Instalar jq en Distrobox / contenedor de desarrollo</span>
+<span class="tok-cmd">sudo</span> apt install jq   <span class="tok-comment"># Ubuntu</span>
+<span class="tok-cmd">sudo</span> dnf install jq   <span class="tok-comment"># Fedora</span>
+
+<span class="tok-comment"># Ejemplos con una API de GitHub</span>
+<span class="tok-cmd">curl</span> <span class="tok-flag">-s</span> <span class="tok-string">'https://api.github.com/users/torvalds'</span> | <span class="tok-cmd">jq</span> <span class="tok-string">'.'</span>       <span class="tok-comment"># pretty print</span>
+<span class="tok-cmd">curl</span> <span class="tok-flag">-s</span> <span class="tok-string">'https://api.github.com/users/torvalds'</span> | <span class="tok-cmd">jq</span> <span class="tok-string">'.name'</span>    <span class="tok-comment"># un campo</span>
+<span class="tok-cmd">curl</span> <span class="tok-flag">-s</span> <span class="tok-string">'https://api.github.com/users/torvalds'</span> | <span class="tok-cmd">jq</span> <span class="tok-string">'{name, followers}'</span>
+
+<span class="tok-comment"># Arrays y filtros</span>
+<span class="tok-cmd">cat</span> data.json | <span class="tok-cmd">jq</span> <span class="tok-string">'.users[]'</span>             <span class="tok-comment"># iterar array</span>
+<span class="tok-cmd">cat</span> data.json | <span class="tok-cmd">jq</span> <span class="tok-string">'.users[].name'</span>         <span class="tok-comment"># campo de cada elemento</span>
+<span class="tok-cmd">cat</span> data.json | <span class="tok-cmd">jq</span> <span class="tok-string">'.users | length'</span>       <span class="tok-comment"># contar elementos</span>
+<span class="tok-cmd">cat</span> data.json | <span class="tok-cmd">jq</span> <span class="tok-string">'.users[] | select(.age > 30)'</span>   <span class="tok-comment"># filtrar</span>
+<span class="tok-cmd">cat</span> data.json | <span class="tok-cmd">jq</span> <span class="tok-string">'.users[] | .name'</span> <span class="tok-flag">-r</span>  <span class="tok-comment"># raw output (sin quotes)</span>
+
+<span class="tok-comment"># Transformar JSON</span>
+<span class="tok-cmd">cat</span> data.json | <span class="tok-cmd">jq</span> <span class="tok-string">'[.users[] | {id: .id, email: .email}]'</span>
+
+<span class="tok-comment"># Convertir JSON a CSV</span>
+<span class="tok-cmd">cat</span> data.json | <span class="tok-cmd">jq</span> <span class="tok-flag">-r</span> <span class="tok-string">'.users[] | [.name, .email, .age] | @csv'</span></code></pre>
+      </div>
+
+      <div class="quiz" id="q06a">
+        <div class="quiz-title">Quiz — Módulo 06</div>
+        <div class="quiz-q">Tenés un log de acceso web y querés encontrar las 10 IPs que más peticiones hicieron. La primera columna de cada línea es la IP. ¿Cuál es el pipeline correcto?</div>
+        <div class="quiz-opts">
+          <button class="quiz-opt" onclick="answerQuiz('q06a',0,2,'Incorrecto. grep no puede contar ni agrupar IPs distintas.')">A) <code>grep -c "IP" access.log | head -10</code></button>
+          <button class="quiz-opt" onclick="answerQuiz('q06a',1,2,'Incorrecto. Esto imprimiría las primeras 10 líneas del archivo, no las IPs con más peticiones.')">B) <code>head -10 access.log | cut -d" " -f1</code></button>
+          <button class="quiz-opt" onclick="answerQuiz('q06a',2,2,'Correcto. awk extrae la primera columna (IP), sort agrupa las IPs iguales, uniq -c las cuenta, sort -rn las ordena de mayor a menor, y head -10 muestra las 10 primeras.')">C) <code>awk '{print $1}' access.log | sort | uniq -c | sort -rn | head -10</code></button>
+        </div>
+        <div class="quiz-feedback"></div>
+        <button class="quiz-reset">reintentar</button>
+      </div>
+
+      <div class="quiz" id="q06b">
+        <div class="quiz-title">Quiz — Módulo 06</div>
+        <div class="quiz-q">¿Cuál es la diferencia entre <code>sed 's/foo/bar/'</code> y <code>sed 's/foo/bar/g'</code>?</div>
+        <div class="quiz-opts">
+          <button class="quiz-opt" onclick="answerQuiz('q06b',0,1,'Incorrecto. La -i flag es la que edita en el lugar. Aquí la diferencia es entre reemplazar una o todas las ocurrencias.')">A) La segunda edita el archivo en el lugar y la primera no</button>
+          <button class="quiz-opt" onclick="answerQuiz('q06b',1,1,'Correcto. Sin el flag /g (global), sed reemplaza solo la primera ocurrencia de "foo" en cada línea. Con /g reemplaza TODAS las ocurrencias de "foo" en cada línea.')">B) La primera reemplaza solo la primera ocurrencia de "foo" por línea; la segunda reemplaza todas</button>
+          <button class="quiz-opt" onclick="answerQuiz('q06b',2,1,'Incorrecto. El flag /g no tiene que ver con case sensitivity. Para eso se usa /i.')">C) La segunda es case insensitive y reemplaza "Foo", "FOO" y "foo"</button>
+        </div>
+        <div class="quiz-feedback"></div>
+        <button class="quiz-reset">reintentar</button>
+      </div>
+
+      <div class="exercise">
+        <div class="exercise-label">Ejercicio práctico</div>
+        <p>Usando un pipeline de herramientas: (1) Lista todos los usuarios del sistema desde <code class="inline">/etc/passwd</code>, (2) filtrá solo los que tienen <code class="inline">/bin/bash</code> como shell, (3) extraé solo el nombre de usuario y el UID, (4) ordená por UID numéricamente, (5) guardá el resultado en <code class="inline">usuarios_bash.txt</code>.</p>
+      </div>
+    </section>
+
+    <hr class="mod-divider">
+
+    <!-- MOD 07 -->
+    <section class="module" id="mod07">
+      <div class="module-header">
+        <span class="module-number">MOD 07</span>
+        <div>
+          <div class="module-title">Procesos, señales y jobs</div>
+          <div class="module-subtitle">Control total de lo que corre en tu sistema</div>
+        </div>
+      </div>
+      <div class="prose"><p>Entender cómo funcionan los procesos en Linux te permite diagnosticar problemas de performance, automatizar tareas en background, y matar procesos que cuelgan. Es una habilidad crítica para cualquier developer.</p></div>
+
+      <h3 class="section-title">Monitoreo de procesos</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><span class="code-label">ver y monitorear procesos</span><button class="copy-btn">copiar</button></div>
+        <pre><code><span class="tok-comment"># ps — snapshot de procesos</span>
+<span class="tok-cmd">ps</span> aux                     <span class="tok-comment"># todos los procesos, formato BSD</span>
+<span class="tok-cmd">ps</span> aux | <span class="tok-cmd">grep</span> firefox      <span class="tok-comment"># buscar proceso específico</span>
+<span class="tok-cmd">ps</span> <span class="tok-flag">-ef</span>                    <span class="tok-comment"># formato POSIX con PPID</span>
+<span class="tok-cmd">ps</span> <span class="tok-flag">--forest</span>               <span class="tok-comment"># árbol de procesos (padre-hijo)</span>
+
+<span class="tok-comment"># pgrep / pkill — buscar/matar por nombre (⚠ ver advertencia abajo)</span>
+<span class="tok-cmd">pgrep</span> firefox              <span class="tok-comment"># PIDs de procesos con ese nombre</span>
+<span class="tok-cmd">pgrep</span> <span class="tok-flag">-u</span> $USER             <span class="tok-comment"># solo tus procesos</span>
+<span class="tok-cmd">pgrep</span> <span class="tok-flag">-l</span> firefox           <span class="tok-comment"># con nombre — verificar antes de pkill</span>
+<span class="tok-cmd">pkill</span> firefox              <span class="tok-comment"># matar TODOS los procesos con ese nombre</span>
+
+<span class="tok-comment"># htop — monitor interactivo (más amigable que top)</span>
+<span class="tok-cmd">htop</span>
+<span class="tok-comment"># Atajos en htop:
+# F5 = árbol de procesos
+# F6 = ordenar por columna
+# F9 = enviar señal
+# Space = marcar proceso
+# u = filtrar por usuario</span>
+
+<span class="tok-comment"># Ver árbol completo de procesos</span>
+<span class="tok-cmd">pstree</span> <span class="tok-flag">-p</span>                 <span class="tok-comment"># con PIDs</span>
+<span class="tok-cmd">pstree</span> <span class="tok-flag">-u</span> $USER           <span class="tok-comment"># solo tus procesos</span></code></pre>
+      </div>
+
+      <h3 class="section-title">Señales — comunicarse con procesos</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><span class="code-label">señales y el comando kill</span><button class="copy-btn">copiar</button></div>
+        <pre><code><span class="tok-comment"># Señales más importantes</span>
+<span class="tok-out">SIGHUP  (1)  — Recarga de configuración (hang up)
+SIGINT  (2)  — Interrupción (Ctrl+C)
+SIGKILL (9)  — Mata el proceso SIN posibilidad de ignorar
+SIGTERM (15) — Terminación elegante (default de kill)
+SIGUSR1 (10) — Señal definida por el usuario 1
+SIGUSR2 (12) — Señal definida por el usuario 2
+SIGSTOP (19) — Suspender proceso (no se puede ignorar)
+SIGCONT (18) — Continuar proceso suspendido</span>
+
+<span class="tok-comment"># Enviar señales con kill</span>
+<span class="tok-cmd">kill</span> 1234              <span class="tok-comment"># SIGTERM al PID 1234 — el proceso elige cuándo terminar</span>
+<span class="tok-cmd">kill</span> <span class="tok-flag">-9</span> 1234          <span class="tok-comment"># SIGKILL — fuerza bruta ⚠ ver advertencia abajo</span>
+<span class="tok-cmd">kill</span> <span class="tok-flag">-HUP</span> 1234        <span class="tok-comment"># recargar config sin reiniciar (nginx, sshd...)</span>
+<span class="tok-cmd">kill</span> <span class="tok-flag">-l</span>               <span class="tok-comment"># listar todas las señales</span>
+
+<span class="tok-comment"># Atrapar señales en Bash scripts</span>
+cleanup() {
+  <span class="tok-cmd">echo</span> <span class="tok-string">"Limpiando antes de salir..."</span>
+  <span class="tok-cmd">rm</span> <span class="tok-flag">-f</span> /tmp/mi_lock
+}
+<span class="tok-cmd">trap</span> cleanup SIGTERM SIGINT EXIT</code></pre>
+      </div>
+
+      <div class="warning-box">
+        <strong>⚠️ <code>kill -9</code> es el último recurso, no el primero</strong><br>
+        SIGKILL mata el proceso <em>instantáneamente</em>, sin darle tiempo a hacer nada: ni cerrar archivos, ni hacer flush de buffers, ni liberar locks, ni guardar estado. Esto puede causar:<br>
+        &bull; <strong>Corrupción de datos</strong> en bases de datos (Postgres, MySQL, SQLite) que estaban en medio de una escritura<br>
+        &bull; <strong>Archivos incompletos</strong> si el proceso estaba escribiendo un archivo grande<br>
+        &bull; <strong>Locks huérfanos</strong> que bloquean futuros arranques de la aplicación<br><br>
+        El flujo correcto es: <code>kill PID</code> (SIGTERM) → esperar 5-10 segundos → si sigue vivo, <code>kill -9 PID</code>. La mayoría de los procesos responden bien a SIGTERM. <code>kill -9</code> solo para lo que genuinamente está colgado y no responde.
+      </div>
+
+      <div class="warning-box">
+        <strong>⚠️ <code>pkill nombre</code> mata TODOS los procesos con ese nombre, incluyendo los de otros usuarios</strong><br>
+        <code>pkill python</code> en un servidor puede matar 20 scripts de otros usuarios o procesos del sistema que corren con Python. Siempre verificá primero con <code>pgrep -l nombre</code> para ver exactamente qué procesos van a ser afectados. Si querés matar solo los tuyos: <code>pkill -u $USER nombre</code>. Si querés matar un proceso específico por PID (más seguro): <code>kill PID</code>.
+      </div>
+
+      <h3 class="section-title">Jobs — foreground, background y nohup</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><span class="code-label">gestión de jobs</span><button class="copy-btn">copiar</button></div>
+        <pre><code><span class="tok-comment"># Correr en background</span>
+<span class="tok-cmd">comando</span> &              <span class="tok-comment"># el & lo manda al background</span>
+<span class="tok-cmd">sleep</span> 100 &            <span class="tok-out">[1] 5432</span>   <span class="tok-comment"># [job] PID</span>
+
+<span class="tok-comment"># Ver jobs del shell actual</span>
+<span class="tok-cmd">jobs</span>                   <span class="tok-out">[1]+ Running  sleep 100 &</span>
+<span class="tok-cmd">jobs</span> <span class="tok-flag">-l</span>               <span class="tok-comment"># con PIDs</span>
+
+<span class="tok-comment"># Mover entre foreground y background</span>
+Ctrl+Z                 <span class="tok-comment"># suspender proceso en fg</span>
+<span class="tok-cmd">bg</span>                     <span class="tok-comment"># continuar en background</span>
+<span class="tok-cmd">fg</span>                     <span class="tok-comment"># traer al foreground</span>
+<span class="tok-cmd">fg</span> %1                  <span class="tok-comment"># traer el job 1</span>
+
+<span class="tok-comment"># nohup — el proceso sobrevive al cerrar la terminal</span>
+<span class="tok-cmd">nohup</span> ./mi_servidor.sh &
+<span class="tok-cmd">nohup</span> ./proceso.sh > /var/log/proceso.log 2>&1 &
+
+<span class="tok-comment"># disown — desasociar un job de la terminal (sin nohup)</span>
+<span class="tok-cmd">sleep</span> 1000 &
+<span class="tok-cmd">disown</span> %1
+
+<span class="tok-comment"># nice y renice — prioridad del proceso</span>
+<span class="tok-comment"># nice va de -20 (máxima prioridad) a 19 (mínima)</span>
+<span class="tok-cmd">nice</span> <span class="tok-flag">-n 10</span> ./proceso_intensivo.sh   <span class="tok-comment"># baja prioridad</span>
+<span class="tok-cmd">sudo</span> <span class="tok-cmd">renice</span> <span class="tok-flag">-n -5</span> <span class="tok-flag">-p</span> 1234           <span class="tok-comment"># cambiar prioridad en vivo</span></code></pre>
+      </div>
+
+      <h3 class="section-title">cron y systemd timers — tareas programadas</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><span class="code-label">automatizar tareas con cron</span><button class="copy-btn">copiar</button></div>
+        <pre><code><span class="tok-comment"># Editar el crontab del usuario actual</span>
+<span class="tok-cmd">crontab</span> <span class="tok-flag">-e</span>
+
+<span class="tok-comment"># Formato: minuto hora día mes día_semana comando</span>
+<span class="tok-out"># ┌─── minuto (0-59)
+# │ ┌─── hora (0-23)
+# │ │ ┌─── día del mes (1-31)
+# │ │ │ ┌─── mes (1-12)
+# │ │ │ │ ┌─── día de la semana (0-7, 0=domingo)
+# │ │ │ │ │
+# * * * * * comando</span>
+
+<span class="tok-out">0 2 * * *     /usr/bin/backup.sh          # cada día a las 2am
+*/5 * * * *   /usr/bin/check_health.sh    # cada 5 minutos
+0 9 * * 1     /usr/bin/report.sh          # cada lunes a las 9am
+@reboot       /usr/bin/startup.sh         # al inicio del sistema</span>
+
+<span class="tok-comment"># Ver tu crontab actual</span>
+<span class="tok-cmd">crontab</span> <span class="tok-flag">-l</span>
+
+<span class="tok-comment"># Ver logs de cron</span>
+<span class="tok-cmd">journalctl</span> <span class="tok-flag">-u</span> crond <span class="tok-flag">--since</span> <span class="tok-string">"1 hour ago"</span></code></pre>
+      </div>
+
+      <div class="quiz" id="q07a">
+        <div class="quiz-title">Quiz — Módulo 07</div>
+        <div class="quiz-q">¿Cuál es la diferencia entre SIGTERM (15) y SIGKILL (9) al matar un proceso?</div>
+        <div class="quiz-opts">
+          <button class="quiz-opt" onclick="answerQuiz('q07a',0,0,'Correcto. SIGTERM es una petición educada al proceso de que termine, dandole oportunidad de limpiar recursos, cerrar conexiones y guardar estado. SIGKILL es una orden del kernel que no puede ser ignorada ni capturada — el proceso termina instantáneamente sin cleanup.')">A) SIGTERM le pide al proceso que termine elegantemente (puede ser capturado); SIGKILL lo mata el kernel sin posibilidad de captura ni cleanup</button>
+          <button class="quiz-opt" onclick="answerQuiz('q07a',1,0,'Incorrecto. Ambas señales matan el proceso. La diferencia es si el proceso tiene oportunidad de hacer cleanup o no.')">B) SIGTERM mata solo el proceso, SIGKILL mata el proceso y todos sus hijos</button>
+          <button class="quiz-opt" onclick="answerQuiz('q07a',2,0,'Incorrecto. Ambas señales están disponibles para procesos de usuario, y SIGKILL no requiere ser root a menos que el proceso pertenezca a otro usuario.')">C) SIGTERM funciona con cualquier usuario, SIGKILL solo funciona como root</button>
+        </div>
+        <div class="quiz-feedback"></div>
+        <button class="quiz-reset">reintentar</button>
+      </div>
+
+      <div class="exercise">
+        <div class="exercise-label">Ejercicio práctico</div>
+        <p>Creá un script que se ejecute en background y escriba la fecha actual en un log cada 5 segundos. Verificá con <code class="inline">jobs</code> que está corriendo. Luego usá <code class="inline">kill -SIGTERM</code> para detenerlo de forma elegante (el script debe capturar la señal con <code class="inline">trap</code> y escribir "terminando..." en el log antes de salir).</p>
+      </div>
+    </section>
+
+    <hr class="mod-divider">
+
+    <!-- MOD 08 -->
+    <section class="module" id="mod08">
+      <div class="module-header">
+        <span class="module-number">MOD 08</span>
+        <div>
+          <div class="module-title">Neovim como IDE de developer</div>
+          <div class="module-subtitle">El editor que los seniors eligen — por razones concretas</div>
+        </div>
+      </div>
+      <div class="prose"><p>Neovim no es solo "vim pero moderno". Es un editor altamente configurable con soporte nativo para LSP (Language Server Protocol), tree-sitter, plugins modernos y un ecosistema activo. Con la configuración correcta es un IDE completo que carga en milisegundos.</p></div>
+
+      <div class="callout bazzite">
+        <span class="callout-icon">⬡</span>
+        <div><strong>Instalación en Bazzite:</strong> <code class="inline">rpm-ostree install neovim --apply-live</code> o dentro de un contenedor Distrobox: <code class="inline">sudo apt install neovim</code>. La versión recomendada es 0.9+ para soporte completo de LSP nativo.</div>
+      </div>
+
+      <h3 class="section-title">Los modos de Vim/Neovim</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Modo</th><th>Cómo entrar</th><th>Para qué</th></tr></thead>
+          <tbody>
+            <tr><td>Normal</td><td>Esc / Ctrl+C</td><td>Navegar, ejecutar comandos. El modo "base".</td></tr>
+            <tr><td>Insert</td><td>i, a, o, I, A, O</td><td>Escribir texto.</td></tr>
+            <tr><td>Visual</td><td>v, V, Ctrl+V</td><td>Seleccionar texto (char, línea, bloque).</td></tr>
+            <tr><td>Command</td><td>:</td><td>Comandos de editor (:w, :q, :s, :%d...)</td></tr>
+            <tr><td>Search</td><td>/ o ?</td><td>Buscar hacia adelante / atrás.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="section-title">Movimiento eficiente — el núcleo de Vim</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">vim</span><span class="code-label">navegación sin usar el mouse</span><button class="copy-btn">copiar</button></div>
+        <pre><code><span class="tok-comment"># Movimiento básico (hjkl = ←↓↑→ — aprendelos)</span>
+h j k l          <span class="tok-comment"># ← ↓ ↑ →</span>
+w  b             <span class="tok-comment"># siguiente/anterior palabra</span>
+W  B             <span class="tok-comment"># siguiente/anterior PALABRA (separada por espacios)</span>
+e  ge            <span class="tok-comment"># fin de palabra siguiente/anterior</span>
+0  $             <span class="tok-comment"># inicio/fin de línea</span>
+^                <span class="tok-comment"># primer carácter no-espacio de la línea</span>
+gg G             <span class="tok-comment"># inicio/fin del archivo</span>
+50G              <span class="tok-comment"># ir a la línea 50</span>
+Ctrl+f  Ctrl+b   <span class="tok-comment"># página adelante/atrás</span>
+Ctrl+d  Ctrl+u   <span class="tok-comment"># media página adelante/atrás</span>
+%                <span class="tok-comment"># saltar al bracket/paren/brace que cierra</span>
+f{char}          <span class="tok-comment"># ir al siguiente {char} en la línea</span>
+;                <span class="tok-comment"># repetir último f/t</span>
+
+<span class="tok-comment"># Operadores + movimiento (el idioma de Vim)</span>
+d w              <span class="tok-comment"># borrar hasta el fin de la palabra</span>
+d $              <span class="tok-comment"># borrar hasta el fin de la línea</span>
+d i "            <span class="tok-comment"># borrar dentro de las comillas dobles</span>
+c i {            <span class="tok-comment"># cambiar (borrar + insert) dentro de {}</span>
+y i p            <span class="tok-comment"># copiar (yank) el párrafo actual</span>
+v i w            <span class="tok-comment"># seleccionar la palabra actual</span>
+
+<span class="tok-comment"># Comandos esenciales</span>
+:w               <span class="tok-comment"># guardar</span>
+:q               <span class="tok-comment"># salir (si no hay cambios)</span>
+:wq  ZZ          <span class="tok-comment"># guardar y salir</span>
+:q!  ZQ          <span class="tok-comment"># salir sin guardar</span>
+:e archivo       <span class="tok-comment"># abrir archivo</span>
+:vs archivo      <span class="tok-comment"># split vertical</span>
+Ctrl+w hjkl      <span class="tok-comment"># moverse entre splits</span>
+u    Ctrl+r      <span class="tok-comment"># deshacer / rehacer</span>
+
+<span class="tok-comment"># Búsqueda y reemplazo</span>
+/patrón          <span class="tok-comment"># buscar hacia adelante</span>
+n  N             <span class="tok-comment"># siguiente/anterior resultado</span>
+:%s/old/new/gc   <span class="tok-comment"># reemplazar en todo el archivo con confirmación</span>
+:noh             <span class="tok-comment"># quitar highlighting de búsqueda</span></code></pre>
+      </div>
+
+      <h3 class="section-title">Configuración mínima funcional (init.lua)</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">lua</span><span class="code-label">~/.config/nvim/init.lua — configuración base</span><button class="copy-btn">copiar</button></div>
+        <pre><code><span class="tok-comment">-- Configuración básica de Neovim</span>
+<span class="tok-var">vim.opt</span>.number = <span class="tok-cmd">true</span>         <span class="tok-comment">-- números de línea</span>
+<span class="tok-var">vim.opt</span>.relativenumber = <span class="tok-cmd">true</span> <span class="tok-comment">-- relativos (muy útil para d5j etc)</span>
+<span class="tok-var">vim.opt</span>.expandtab = <span class="tok-cmd">true</span>      <span class="tok-comment">-- espacios en vez de tabs</span>
+<span class="tok-var">vim.opt</span>.tabstop = 2            <span class="tok-comment">-- ancho del tab</span>
+<span class="tok-var">vim.opt</span>.shiftwidth = 2         <span class="tok-comment">-- ancho del indent</span>
+<span class="tok-var">vim.opt</span>.smartindent = <span class="tok-cmd">true</span>    <span class="tok-comment">-- indentado automático inteligente</span>
+<span class="tok-var">vim.opt</span>.wrap = <span class="tok-cmd">false</span>           <span class="tok-comment">-- sin line wrap</span>
+<span class="tok-var">vim.opt</span>.cursorline = <span class="tok-cmd">true</span>     <span class="tok-comment">-- resaltar línea actual</span>
+<span class="tok-var">vim.opt</span>.signcolumn = <span class="tok-string">"yes"</span>    <span class="tok-comment">-- columna para git signs y errores</span>
+<span class="tok-var">vim.opt</span>.termguicolors = <span class="tok-cmd">true</span>  <span class="tok-comment">-- colores full</span>
+<span class="tok-var">vim.opt</span>.clipboard = <span class="tok-string">"unnamedplus"</span>  <span class="tok-comment">-- compartir clipboard con el sistema</span>
+<span class="tok-var">vim.opt</span>.ignorecase = <span class="tok-cmd">true</span>     <span class="tok-comment">-- búsqueda case insensitive</span>
+<span class="tok-var">vim.opt</span>.smartcase = <span class="tok-cmd">true</span>      <span class="tok-comment">-- ... salvo si incluís mayúsculas</span>
+<span class="tok-var">vim.opt</span>.undofile = <span class="tok-cmd">true</span>       <span class="tok-comment">-- historial de undo persistente</span>
+
+<span class="tok-comment">-- Leader key (base de todos los keymaps custom)</span>
+<span class="tok-var">vim.g</span>.mapleader = <span class="tok-string">" "</span>         <span class="tok-comment">-- Espacio como leader</span>
+
+<span class="tok-comment">-- Keymaps esenciales</span>
+<span class="tok-var">vim.keymap</span>.set(<span class="tok-string">"n"</span>, <span class="tok-string">"<leader>w"</span>, <span class="tok-string">":w<CR>"</span>)       <span class="tok-comment">-- Space+w para guardar</span>
+<span class="tok-var">vim.keymap</span>.set(<span class="tok-string">"n"</span>, <span class="tok-string">"<leader>q"</span>, <span class="tok-string">":q<CR>"</span>)       <span class="tok-comment">-- Space+q para salir</span>
+<span class="tok-var">vim.keymap</span>.set(<span class="tok-string">"n"</span>, <span class="tok-string">"<C-h>"</span>, <span class="tok-string">"<C-w>h"</span>)          <span class="tok-comment">-- Ctrl+hjkl para splits</span>
+<span class="tok-var">vim.keymap</span>.set(<span class="tok-string">"n"</span>, <span class="tok-string">"<C-j>"</span>, <span class="tok-string">"<C-w>j"</span>)
+<span class="tok-var">vim.keymap</span>.set(<span class="tok-string">"n"</span>, <span class="tok-string">"<C-k>"</span>, <span class="tok-string">"<C-w>k"</span>)
+<span class="tok-var">vim.keymap</span>.set(<span class="tok-string">"n"</span>, <span class="tok-string">"<C-l>"</span>, <span class="tok-string">"<C-w>l"</span>)
+
+<span class="tok-comment">-- Plugin manager: lazy.nvim (pega esto en init.lua)</span>
+<span class="tok-cmd">local</span> lazypath = <span class="tok-var">vim.fn</span>.stdpath(<span class="tok-string">"data"</span>) .. <span class="tok-string">"/lazy/lazy.nvim"</span>
+<span class="tok-cmd">if</span> not <span class="tok-var">vim.loop</span>.fs_stat(lazypath) then
+  <span class="tok-var">vim.fn</span>.system({ <span class="tok-string">"git"</span>, <span class="tok-string">"clone"</span>, <span class="tok-string">"--filter=blob:none"</span>,
+    <span class="tok-string">"https://github.com/folke/lazy.nvim.git"</span>, lazypath })
+end
+<span class="tok-var">vim.opt</span>.rtp:prepend(lazypath)
+
+<span class="tok-comment">-- Plugins esenciales</span>
+require(<span class="tok-string">"lazy"</span>).setup({
+  { <span class="tok-string">"nvim-treesitter/nvim-treesitter"</span> },  <span class="tok-comment">-- syntax highlighting real</span>
+  { <span class="tok-string">"neovim/nvim-lspconfig"</span> },             <span class="tok-comment">-- LSP (autocompletado, errores)</span>
+  { <span class="tok-string">"nvim-telescope/telescope.nvim"</span> },     <span class="tok-comment">-- fuzzy finder</span>
+  { <span class="tok-string">"lewis6991/gitsigns.nvim"</span> },           <span class="tok-comment">-- git en el gutter</span>
+  { <span class="tok-string">"catppuccin/nvim"</span>, name=<span class="tok-string">"catppuccin"</span>}, <span class="tok-comment">-- tema</span>
+})</code></pre>
+      </div>
+
+      <div class="quiz" id="q08a">
+        <div class="quiz-title">Quiz — Módulo 08</div>
+        <div class="quiz-q">En Neovim, ¿qué hace el comando <code>d i {</code> en modo Normal?</div>
+        <div class="quiz-opts">
+          <button class="quiz-opt" onclick="answerQuiz('q08a',0,1,'Incorrecto. Para borrar la línea completa en Vim usás dd, no di{.')">A) Borra la línea actual completa</button>
+          <button class="quiz-opt" onclick="answerQuiz('q08a',1,1,'Correcto. En el "idioma" de Vim: d = delete, i = inner (interior), { = el texto object. Borra el contenido DENTRO de las llaves más cercanas sin borrar las llaves mismas. Es uno de los text objects más útiles.')">B) Borra el contenido dentro de las llaves {} más cercanas al cursor</button>
+          <button class="quiz-opt" onclick="answerQuiz('q08a',2,1,'Incorrecto. Para entrar al modo insert usás i solo. di{ borra el contenido entre llaves.')">C) Entra en modo Insert dentro de un bloque de código</button>
+        </div>
+        <div class="quiz-feedback"></div>
+        <button class="quiz-reset">reintentar</button>
+      </div>
+
+      <div class="quiz" id="q08b">
+        <div class="quiz-title">Quiz — Módulo 08</div>
+        <div class="quiz-q">¿Para qué sirve <code>vim.opt.relativenumber = true</code> en la configuración de Neovim?</div>
+        <div class="quiz-opts">
+          <button class="quiz-opt" onclick="answerQuiz('q08b',0,0,'Correcto. Con relativenumber activado, en vez de ver el número absoluto de cada línea, ves cuántas líneas está de distancia del cursor. Esto hace que comandos como 5j (bajar 5), d7k (borrar las 7 líneas de arriba) sean instantáneos porque podés leer el número directamente.')">A) Muestra la distancia relativa de cada línea al cursor, lo que hace más fácil usar comandos como 5j o d7k</button>
+          <button class="quiz-opt" onclick="answerQuiz('q08b',1,0,'Incorrecto. Los números de línea relativos son una preferencia, no un requisito para el LSP. El LSP funciona independientemente de esta configuración.')">B) Activa el Language Server Protocol para mostrar errores relativos al archivo</button>
+          <button class="quiz-opt" onclick="answerQuiz('q08b',2,0,'Incorrecto. Para mostrar rutas relativas de archivos se usan otras opciones. Relativenumber se refiere a los números de línea.')">C) Muestra la ruta relativa del archivo actual en la status bar</button>
+        </div>
+        <div class="quiz-feedback"></div>
+        <button class="quiz-reset">reintentar</button>
+      </div>
+
+      <div class="exercise">
+        <div class="exercise-label">Ejercicio práctico</div>
+        <p>Creá la configuración base de Neovim con el <code class="inline">init.lua</code> de este módulo. Abrí un archivo Python, navega con <code class="inline">w</code>, <code class="inline">b</code> y <code class="inline">f</code>, practicá los text objects (<code class="inline">ci"</code>, <code class="inline">da{</code>), y usá <code class="inline">:%s/old/new/gc</code> para hacer un reemplazo con confirmación. Tomá 20 minutos con <code class="inline">vimtutor</code> para reforzar los movimientos básicos.</p>
+      </div>
+    </section>
+
+    <div class="lesson-nav">
+      <a href="fase1.html">
+        <div class="nav-dir">← fase anterior</div>
+        <div class="nav-title">Fase 1: El sistema desde cero</div>
+      </a>
+      <a href="fase3.html" class="next">
+        <div class="nav-dir">siguiente fase →</div>
+        <div class="nav-title">Fase 3: Linux para desarrollo</div>
+      </a>
+    </div>
+  </main>
+</div>
+<script src="assets/course.js"></script>
+<script>
+function answerQuiz(id,chosen,correct,explanation){
+  const quiz=document.getElementById(id);
+  const opts=quiz.querySelectorAll('.quiz-opt');
+  const feedback=quiz.querySelector('.quiz-feedback');
+  opts.forEach(o=>o.disabled=true);
+  opts[chosen].classList.add(chosen===correct?'correct':'wrong');
+  if(chosen!==correct)opts[correct].classList.add('correct');
+  feedback.className='quiz-feedback show '+(chosen===correct?'ok':'fail');
+  feedback.textContent=(chosen===correct?'✓ Correcto. ':'✗ Incorrecto. ')+explanation;
+  document.querySelectorAll('.quiz-reset').forEach(btn=>{
+    btn.onclick=()=>{
+      const q=btn.closest('.quiz');
+      q.querySelectorAll('.quiz-opt').forEach(o=>{o.disabled=false;o.classList.remove('correct','wrong');});
+      q.querySelector('.quiz-feedback').className='quiz-feedback';
+    };
+  });
+  let cnt=0;
+  document.querySelectorAll('.quiz').forEach(q=>{if(q.querySelector('.quiz-opt[disabled]'))cnt++;});
+  const total=document.querySelectorAll('.quiz').length;
+  const bar=document.querySelector('.progress-fill');
+  if(bar)bar.style.width=Math.round((cnt/total)*100)+'%';
+  const label=document.querySelector('.sidebar .progress-bar + div');
+  if(label)label.textContent=cnt+' / '+total+' quizzes';
+}
+</script>
+</body>
+</html>

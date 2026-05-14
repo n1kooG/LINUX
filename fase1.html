@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fase 1 — El sistema desde cero · Linux Curso</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,700;1,400&family=Syne:wght@400;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<nav class="topnav">
+  <a href="index.html" class="topnav-logo">linux<span>.curso</span></a>
+  <div class="topnav-links">
+    <a href="fase0.html">Fase 0</a>
+    <a href="fase1.html" class="active">Fase 1</a>
+    <a href="fase2.html">Fase 2</a>
+    <a href="fase3.html">Fase 3</a>
+    <a href="fase4.html">Fase 4</a>
+    <a href="fase5.html">Fase 5</a>
+  </div>
+  <a href="index.html" class="topnav-home">← Inicio</a>
+</nav>
+
+<div class="page-wrap">
+  <aside class="sidebar">
+    <div class="sidebar-section">Fase 1</div>
+    <a href="#mod01" class="active"><span class="mod-num">01</span>Filosofía Unix</a>
+    <a href="#mod02"><span class="mod-num">02</span>Terminal y Bash</a>
+    <a href="#mod03"><span class="mod-num">03</span>Filesystem y permisos</a>
+    <a href="#mod04"><span class="mod-num">04</span>Gestión de paquetes</a>
+    <div class="sidebar-section">Progreso</div>
+    <div style="padding:0 1rem 1rem">
+      <div class="progress-bar"><div class="progress-fill" style="width:0%"></div></div>
+      <div style="font-size:11px;color:var(--muted);font-family:var(--mono)">0 / 8 quizzes</div>
+    </div>
+  </aside>
+
+  <main class="content">
+
+    <!-- PHASE HERO -->
+    <div class="phase-hero">
+      <div class="phase-tag">● Fase 1 · Semanas 1–3</div>
+      <h1 class="phase-title">El sistema<br><span>desde cero</span></h1>
+      <p class="phase-desc">Antes de escribir scripts o configurar Hyprland necesitás entender cómo piensa Linux. Esta fase te da los cimientos reales: la filosofía detrás del sistema, la terminal como tu herramienta principal, el modelo de permisos y el stack de paquetes específico de Bazzite.</p>
+      <div class="phase-meta">
+        <div class="phase-meta-item">📅 <strong>3 semanas</strong> estimadas</div>
+        <div class="phase-meta-item">📦 <strong>4 módulos</strong></div>
+        <div class="phase-meta-item">🧪 <strong>8 quizzes</strong></div>
+        <div class="phase-meta-item">💻 <strong>Bazzite</strong> (Fedora Atomic)</div>
+      </div>
+    </div>
+
+    <!-- ───── MÓDULO 01 ───── -->
+    <section class="module" id="mod01">
+      <div class="module-header">
+        <span class="module-number">MOD 01</span>
+        <div>
+          <div class="module-title">Filosofía Unix y estructura del sistema</div>
+          <div class="module-subtitle">Cómo piensa Linux — la base de todo lo demás</div>
+        </div>
+      </div>
+
+      <div class="prose">
+        <p>Linux no es Windows con otra cara. Es un sistema construido sobre principios filosóficos muy distintos, heredados de Unix (1969). Entender estos principios te va a ahorrar horas de confusión y vas a tomar mejores decisiones técnicas.</p>
+      </div>
+
+      <h3 class="section-title">Los principios Unix que gobiernan Linux</h3>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Principio</th><th>Significado real</th><th>Ejemplo</th></tr></thead>
+          <tbody>
+            <tr><td>Haz una cosa bien</td><td>Cada programa tiene un propósito específico</td><td><code class="inline">ls</code> solo lista, <code class="inline">grep</code> solo filtra</td></tr>
+            <tr><td>Todo es un archivo</td><td>Dispositivos, procesos y sockets se exponen como archivos</td><td><code class="inline">/dev/sda</code>, <code class="inline">/proc/cpuinfo</code></td></tr>
+            <tr><td>Composición sobre monolitos</td><td>Combinar herramientas simples hace cosas complejas</td><td><code class="inline">cat log | grep ERROR | wc -l</code></td></tr>
+            <tr><td>Texto como interfaz universal</td><td>Los programas se comunican con texto plano</td><td>stdin, stdout, pipes</td></tr>
+            <tr><td>Silencio es éxito</td><td>Si un comando no dice nada, funcionó</td><td><code class="inline">cp archivo destino</code> no imprime nada</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="section-title">El Filesystem Hierarchy Standard (FHS)</h3>
+      <div class="prose">
+        <p>Linux tiene una estructura de directorios estandarizada. No es aleatoria — cada directorio tiene un propósito específico y hay razones históricas y técnicas para cada ubicación.</p>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><span class="code-label">estructura raíz de Linux</span><button class="copy-btn">copiar</button></div>
+        <pre><code><span class="tok-cmd">ls</span> /
+
+<span class="tok-out">/
+├── bin/      → Binarios esenciales del sistema (ln a /usr/bin en Fedora)
+├── boot/     → Kernel, initrd, bootloader (GRUB)
+├── dev/      → Archivos de dispositivos (disco, USB, tty...)
+├── etc/      → Configuración del sistema (editable por root)
+├── home/     → Directorios de usuarios (/home/tuusuario)
+├── lib/      → Librerías del sistema
+├── media/    → Puntos de montaje para medios removibles
+├── mnt/      → Montajes temporales
+├── opt/      → Software de terceros que se instala solo
+├── proc/     → Filesystem virtual: info de procesos en tiempo real
+├── root/     → Home del usuario root
+├── run/      → Datos de runtime (PIDs, sockets)
+├── srv/      → Datos de servicios (web, ftp...)
+├── sys/      → Filesystem virtual: info del kernel y hardware
+├── tmp/      → Archivos temporales (se borra en cada boot)
+├── usr/      → Todos los programas y datos del usuario
+│   ├── bin/  → Ejecutables de usuario
+│   ├── lib/  → Librerías de programas
+│   └── share/→ Archivos compartidos (docs, icons...)
+└── var/      → Datos variables: logs, caches, mail, bases de datos</span></code></pre>
+      </div>
+
+      <div class="callout bazzite">
+        <span class="callout-icon">⬡</span>
+        <div><strong>Bazzite específico:</strong> En Bazzite (Fedora Atomic), el directorio <code class="inline">/usr</code> es <strong>inmutable</strong> — el sistema operativo base no se puede modificar directamente. Esto es una diferencia clave. Los programas del sistema se instalan de forma atómica con <code class="inline">rpm-ostree</code> y los cambios se aplican en el próximo boot. Tu home (<code class="inline">/home</code>) y <code class="inline">/var</code> sí son mutables.</div>
+      </div>
+
+      <h3 class="section-title">Todo es un archivo — en serio</h3>
+      <div class="prose">
+        <p>Este es el concepto más poderoso de Unix. En Linux, <em>absolutamente todo</em> se representa como un archivo. Esto incluye dispositivos de hardware, procesos en ejecución, conexiones de red y configuraciones del kernel.</p>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><span class="code-label">el filesystem como interfaz universal</span><button class="copy-btn">copiar</button></div>
+        <pre><code><span class="tok-comment"># Ver info de tu CPU — leyendo un archivo, no ejecutando un programa especial</span>
+<span class="tok-cmd">cat</span> /proc/cpuinfo | <span class="tok-cmd">grep</span> <span class="tok-string">"model name"</span> | <span class="tok-cmd">head</span> -1
+
+<span class="tok-comment"># Ver RAM disponible en tiempo real</span>
+<span class="tok-cmd">cat</span> /proc/meminfo | <span class="tok-cmd">grep</span> MemAvailable
+
+<span class="tok-comment"># Ver todos los procesos corriendo (cada número es un PID)</span>
+<span class="tok-cmd">ls</span> /proc/ | <span class="tok-cmd">grep</span> <span class="tok-string">'^[0-9]'</span>
+
+<span class="tok-comment"># Ver el ejecutable de un proceso específico</span>
+<span class="tok-cmd">ls</span> -la /proc/<span class="tok-var">$$</span>/exe    <span class="tok-comment"># $$ = PID del shell actual</span>
+
+<span class="tok-comment"># Ver info de dispositivos de bloque (discos)</span>
+<span class="tok-cmd">cat</span> /proc/partitions
+
+<span class="tok-comment"># Los "archivos" de dispositivos en /dev</span>
+<span class="tok-cmd">ls</span> -la /dev/disk/by-id/   <span class="tok-comment"># tus discos</span>
+<span class="tok-cmd">ls</span> -la /dev/input/         <span class="tok-comment"># mouse, teclado</span></code></pre>
+      </div>
+
+      <div class="callout tip">
+        <span class="callout-icon">💡</span>
+        <div><strong>Por qué importa:</strong> Porque puedes manipular hardware y el kernel con las mismas herramientas que usas para archivos normales. <code class="inline">echo 1 > /proc/sys/net/ipv4/ip_forward</code> activa el IP forwarding. <code class="inline">cat /dev/urandom</code> lee bytes aleatorios del generador del kernel. Todo usa la misma interfaz.</div>
+      </div>
+
+      <h3 class="section-title">Tipos de archivos en Linux</h3>
+
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><span class="code-label">identificar tipos de archivo con ls -la</span><button class="copy-btn">copiar</button></div>
+        <pre><code><span class="tok-cmd">ls</span> -la /dev/ | <span class="tok-cmd">head</span> -20
+
+<span class="tok-out">total 4
+drwxr-xr-x  . directorio (d)
+-rw-r--r--  . archivo regular (-)
+lrwxrwxrwx  . enlace simbólico (l)
+crw-rw-rw-  . dispositivo de caracteres (c) — teclado, mouse
+brw-rw----  . dispositivo de bloque (b)     — discos
+srwxrwxrwx  . socket (s)
+prw-r--r--  . named pipe/fifo (p)</span>
+
+<span class="tok-comment"># El comando file te dice el tipo real de cualquier cosa</span>
+<span class="tok-cmd">file</span> /bin/bash          <span class="tok-out"># ELF 64-bit LSB pie executable</span>
+<span class="tok-cmd">file</span> /dev/sda           <span class="tok-out"># block special (8/0)</span>
+<span class="tok-cmd">file</span> /etc/passwd        <span class="tok-out"># ASCII text</span></code></pre>
+      </div>
+
+      <div class="quiz" id="q01a">
+        <div class="quiz-title">Quiz — Módulo 01</div>
+        <div class="quiz-q">¿Qué directorio contiene información en tiempo real sobre los procesos que están corriendo en tu sistema?</div>
+        <div class="quiz-opts">
+          <button class="quiz-opt" onclick="answerQuiz('q01a',0,2,'Correcto. /proc es un filesystem virtual creado por el kernel que expone toda la información de procesos y estado del sistema como archivos.')">A) /var/run</button>
+          <button class="quiz-opt" onclick="answerQuiz('q01a',1,2,'Incorrecto. /sys contiene información sobre dispositivos y el kernel, no específicamente sobre procesos.')">B) /sys</button>
+          <button class="quiz-opt" onclick="answerQuiz('q01a',2,2,'Correcto. /proc es un filesystem virtual creado por el kernel que expone toda la información de procesos y estado del sistema como archivos.')">C) /proc</button>
+          <button class="quiz-opt" onclick="answerQuiz('q01a',3,2,'Incorrecto. /dev contiene archivos de dispositivos, no información de procesos.')">D) /dev</button>
+        </div>
+        <div class="quiz-feedback"></div>
+        <button class="quiz-reset">reintentar</button>
+      </div>
+
+      <div class="quiz" id="q01b">
+        <div class="quiz-title">Quiz — Módulo 01</div>
+        <div class="quiz-q">En Bazzite (Fedora Atomic), ¿por qué no puedes instalar paquetes directamente en /usr con apt/dnf de manera tradicional?</div>
+        <div class="quiz-opts">
+          <button class="quiz-opt" onclick="answerQuiz('q01b',0,0,'Correcto. El sistema de archivos raíz de Bazzite es inmutable por diseño. Las modificaciones al sistema base se aplican atómicamente con rpm-ostree y requieren reboot para ser efectivas.')">A) Porque /usr es inmutable en sistemas Atomic — las modificaciones se aplican en el próximo boot con rpm-ostree</button>
+          <button class="quiz-opt" onclick="answerQuiz('q01b',1,0,'Incorrecto. Bazzite sí tiene permisos de superusuario, pero el sistema de archivos base es inmutable por diseño.')">B) Porque no tenés permisos de superusuario en Bazzite</button>
+          <button class="quiz-opt" onclick="answerQuiz('q01b',2,0,'Incorrecto. Bazzite es una distro Linux completa, no un contenedor.')">C) Porque Bazzite es un contenedor y no tiene sistema de paquetes</button>
+        </div>
+        <div class="quiz-feedback"></div>
+        <button class="quiz-reset">reintentar</button>
+      </div>
+
+      <div class="exercise">
+        <div class="exercise-label">Ejercicio práctico</div>
+        <p>Abrí tu terminal en Bazzite y ejecutá: <code class="inline">cat /proc/$(pgrep bash | head -1)/status</code>. Identificá el PID, el PPID (parent PID) y el estado del proceso. ¿Qué proceso es el padre de tu bash?</p>
+      </div>
+    </section>
+
+    <hr class="mod-divider">
+
+    <!-- ───── MÓDULO 02 ───── -->
+    <section class="module" id="mod02">
+      <div class="module-header">
+        <span class="module-number">MOD 02</span>
+        <div>
+          <div class="module-title">Terminal y Bash desde cero</div>
+          <div class="module-subtitle">Tu herramienta más poderosa — aprendela bien</div>
+        </div>
+      </div>
+
+      <div class="prose">
+        <p>La terminal no es solo una interfaz alternativa — para un developer en Linux, es la interfaz primaria. Vas a pasar miles de horas acá. Invertir en aprenderla bien desde el principio multiplica tu productividad en todo lo demás.</p>
+      </div>
+
+      <h3 class="section-title">Navegación fundamental</h3>
+
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><span class="code-label">comandos de navegación esenciales</span><button class="copy-btn">copiar</button></div>
+        <pre><code><span class="tok-comment"># Orientarte en el sistema</span>
+<span class="tok-cmd">pwd</span>                    <span class="tok-comment"># Print Working Directory — dónde estás</span>
+<span class="tok-cmd">ls</span>                     <span class="tok-comment"># listar archivos</span>
+<span class="tok-cmd">ls</span> <span class="tok-flag">-la</span>                 <span class="tok-comment"># lista larga con ocultos (-a) y permisos (-l)</span>
+<span class="tok-cmd">ls</span> <span class="tok-flag">-lah</span>                <span class="tok-comment"># + tamaños legibles (human readable)</span>
+<span class="tok-cmd">ls</span> <span class="tok-flag">-lt</span>                 <span class="tok-comment"># ordenado por fecha de modificación</span>
+
+<span class="tok-comment"># Moverse</span>
+<span class="tok-cmd">cd</span> /etc                <span class="tok-comment"># ir a ruta absoluta</span>
+<span class="tok-cmd">cd</span> ~                   <span class="tok-comment"># ir a home (~  = $HOME)</span>
+<span class="tok-cmd">cd</span> ..                  <span class="tok-comment"># subir un nivel</span>
+<span class="tok-cmd">cd</span> -                   <span class="tok-comment"># volver al directorio anterior (muy útil)</span>
+<span class="tok-cmd">cd</span> ~/Documentos/proyecto  <span class="tok-comment"># ruta relativa desde home</span>
+
+<span class="tok-comment"># Ver contenido</span>
+<span class="tok-cmd">cat</span> archivo.txt        <span class="tok-comment"># mostrar todo el contenido</span>
+<span class="tok-cmd">less</span> archivo.txt       <span class="tok-comment"># paginar (q para salir, /buscar, n próximo)</span>
+<span class="tok-cmd">head</span> <span class="tok-flag">-20</span> archivo.txt   <span class="tok-comment"># primeras 20 líneas</span>
+<span class="tok-cmd">tail</span> <span class="tok-flag">-20</span> archivo.txt   <span class="tok-comment"># últimas 20 líneas</span>
+<span class="tok-cmd">tail</span> <span class="tok-flag">-f</span> /var/log/syslog <span class="tok-comment"># seguir un log en tiempo real</span></code></pre>
+      </div>
+
+      <h3 class="section-title">Manipulación de archivos</h3>
+
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><span class="code-label">crear, copiar, mover, eliminar</span><button class="copy-btn">copiar</button></div>
+        <pre><code><span class="tok-comment"># Crear</span>
+<span class="tok-cmd">touch</span> archivo.txt      <span class="tok-comment"># crea archivo vacío (o actualiza timestamp)</span>
+<span class="tok-cmd">mkdir</span> carpeta          <span class="tok-comment"># crear directorio</span>
+<span class="tok-cmd">mkdir</span> <span class="tok-flag">-p</span> a/b/c/d       <span class="tok-comment"># crear árbol completo de directorios</span>
+<span class="tok-cmd">echo</span> <span class="tok-string">"texto"</span> > archivo  <span class="tok-comment"># crear/sobreescribir — ⚠ BORRA contenido existente</span>
+<span class="tok-cmd">echo</span> <span class="tok-string">"más"</span> >> archivo   <span class="tok-comment"># append — AGREGA al final, no destruye nada</span>
+
+<span class="tok-comment"># Copiar y mover</span>
+<span class="tok-cmd">cp</span> origen destino      <span class="tok-comment"># copiar archivo</span>
+<span class="tok-cmd">cp</span> <span class="tok-flag">-r</span> dir/ destino/    <span class="tok-comment"># copiar directorio recursivo</span>
+<span class="tok-cmd">mv</span> origen destino      <span class="tok-comment"># mover o renombrar</span>
+
+<span class="tok-comment"># Eliminar — no hay papelera, no hay Ctrl+Z, no hay recuperación</span>
+<span class="tok-cmd">rm</span> archivo             <span class="tok-comment"># eliminar archivo</span>
+<span class="tok-cmd">rm</span> <span class="tok-flag">-r</span> directorio/      <span class="tok-comment"># eliminar directorio y su contenido</span>
+<span class="tok-cmd">rm</span> <span class="tok-flag">-i</span> archivo          <span class="tok-comment"># pedir confirmación antes de borrar (usá esto)</span>
+
+<span class="tok-comment"># Buscar archivos</span>
+<span class="tok-cmd">find</span> . <span class="tok-flag">-name</span> <span class="tok-string">"*.py"</span>    <span class="tok-comment"># buscar por nombre desde el directorio actual</span>
+<span class="tok-cmd">find</span> /home <span class="tok-flag">-size</span> +100M  <span class="tok-comment"># archivos mayores a 100MB</span>
+<span class="tok-cmd">find</span> . <span class="tok-flag">-mtime</span> -7       <span class="tok-comment"># modificados en los últimos 7 días</span></code></pre>
+      </div>
+
+      <div class="warning-box">
+        <strong>⚠️ Dos trampas que destruyen archivos sin avisar</strong><br><br>
+        <strong>Trampa 1 — <code>&gt;</code> sobreescribe sin preguntar:</strong> <code>echo "nueva línea" &gt; notas.txt</code> borra TODO el contenido anterior de <code>notas.txt</code> y lo reemplaza. No hay confirmación, no hay papelera, no hay recuperación. Antes de usar <code>&gt;</code>, preguntate: ¿el archivo ya existe y me importa su contenido? Si la respuesta es sí, usá <code>&gt;&gt;</code> (doble mayor para append).<br><br>
+        <strong>Trampa 2 — <code>rm -r</code> con un typo borra lo que no querés:</strong> <code>rm -r /home/usuario /backup</code> con un espacio accidental borra <code>/home/usuario</code> entero antes de que puedas reaccionar. Siempre verificá con <code>ls ruta/</code> antes de ejecutar <code>rm -r</code>. Si tenés dudas, usá <code>rm -ri</code> para que pida confirmación por cada archivo.
+      </div>
+
+      <h3 class="section-title">Pipes y redirección — el poder real</h3>
+      <div class="prose">
+        <p>Acá es donde Linux empieza a diferenciarse. Los pipes (<code class="inline">|</code>) y la redirección (<code class="inline">&gt;</code>, <code class="inline">&lt;</code>, <code class="inline">2&gt;</code>) te permiten construir pipelines de procesamiento combinando comandos simples.</p>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><span class="code-label">stdin, stdout, stderr y pipes</span><button class="copy-btn">copiar</button></div>
+        <pre><code><span class="tok-comment"># Los 3 file descriptors estándar:</span>
+<span class="tok-out"># 0 = stdin  (entrada — el teclado por defecto)
+# 1 = stdout (salida  — la pantalla por defecto)
+# 2 = stderr (errores — la pantalla por defecto)</span>
+
+<span class="tok-comment"># Redirigir stdout a archivo</span>
+<span class="tok-cmd">ls</span> <span class="tok-flag">-la</span> > lista.txt      <span class="tok-comment"># sobreescribe</span>
+<span class="tok-cmd">ls</span> <span class="tok-flag">-la</span> >> lista.txt     <span class="tok-comment"># append</span>
+
+<span class="tok-comment"># Redirigir stderr (fd 2)</span>
+<span class="tok-cmd">ls</span> /noexiste 2> error.txt
+<span class="tok-cmd">ls</span> /noexiste 2>> error.txt
+
+<span class="tok-comment"># Redirigir todo (stdout + stderr)</span>
+<span class="tok-cmd">make</span> 2>&1 | <span class="tok-cmd">tee</span> build.log  <span class="tok-comment"># ver en pantalla Y guardar en archivo</span>
+
+<span class="tok-comment"># Descartar salida</span>
+<span class="tok-cmd">comando</span> > /dev/null 2>&1   <span class="tok-comment"># /dev/null es el agujero negro de Linux</span>
+
+<span class="tok-comment"># Pipes — la salida de uno es la entrada del siguiente</span>
+<span class="tok-cmd">ps</span> aux | <span class="tok-cmd">grep</span> firefox | <span class="tok-cmd">awk</span> <span class="tok-string">'{print $2}'</span>  <span class="tok-comment"># PID de firefox</span>
+<span class="tok-cmd">cat</span> /etc/passwd | <span class="tok-cmd">cut</span> <span class="tok-flag">-d:</span> <span class="tok-flag">-f1</span> | <span class="tok-cmd">sort</span>        <span class="tok-comment"># lista de usuarios</span>
+<span class="tok-cmd">du</span> <span class="tok-flag">-sh</span> ~/* | <span class="tok-cmd">sort</span> <span class="tok-flag">-rh</span> | <span class="tok-cmd">head</span> -10        <span class="tok-comment"># 10 carpetas más grandes</span>
+
+<span class="tok-comment"># stdin desde archivo</span>
+<span class="tok-cmd">wc</span> <span class="tok-flag">-l</span> < archivo.txt     <span class="tok-comment"># contar líneas leyendo desde archivo</span></code></pre>
+      </div>
+
+      <h3 class="section-title">Atajos de teclado esenciales</h3>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Atajo</th><th>Acción</th><th>Cuándo usarlo</th></tr></thead>
+          <tbody>
+            <tr><td>Ctrl+C</td><td>Matar proceso en foreground</td><td>Cuando algo se cuelga</td></tr>
+            <tr><td>Ctrl+Z</td><td>Suspender proceso (pasa a background)</td><td>Pausar temporalmente</td></tr>
+            <tr><td>Ctrl+D</td><td>EOF / cerrar terminal</td><td>Salir del shell</td></tr>
+            <tr><td>Ctrl+L</td><td>Limpiar pantalla</td><td>Todo el tiempo</td></tr>
+            <tr><td>Ctrl+A</td><td>Ir al inicio de la línea</td><td>Editar el principio</td></tr>
+            <tr><td>Ctrl+E</td><td>Ir al final de la línea</td><td>Editar el final</td></tr>
+            <tr><td>Ctrl+R</td><td>Buscar en historial</td><td>Reusar comandos</td></tr>
+            <tr><td>Ctrl+W</td><td>Borrar palabra anterior</td><td>Corregir typos</td></tr>
+            <tr><td>Alt+.</td><td>Pegar último argumento del comando anterior</td><td>Muy útil</td></tr>
+            <tr><td>Tab</td><td>Autocompletar</td><td>Siempre</td></tr>
+            <tr><td>Tab Tab</td><td>Ver todas las opciones de completado</td><td>Explorar opciones</td></tr>
+            <tr><td>!!</td><td>Repetir último comando</td><td><code class="inline">sudo !!</code> — ver advertencia abajo</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="warning-box">
+        <strong>⚠️ Cuidado con <code>sudo !!</code></strong><br>
+        <code>sudo !!</code> ejecuta como root el <em>último comando que escribiste</em>, sin mostrártelo de nuevo. Si escribiste algo por error o si el historial tiene algo inesperado, acabás de ejecutar un comando desconocido como root. <strong>Antes de usar <code>sudo !!</code>, siempre revisá con <code>history 1</code> qué es exactamente lo que se va a ejecutar.</strong> Para la mayoría de los casos, es más seguro flecha-arriba y agregar <code>sudo</code> al principio manualmente.
+      </div>
+
+      <h3 class="section-title">Variables de entorno y el PATH</h3>
+
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><span class="code-label">variables de entorno — la configuración del shell</span><button class="copy-btn">copiar</button></div>
+        <pre><code><span class="tok-comment"># Ver todas las variables de entorno</span>
+<span class="tok-cmd">env</span>                    <span class="tok-comment"># o printenv</span>
+
+<span class="tok-comment"># Variables importantes que ya existen</span>
+<span class="tok-cmd">echo</span> <span class="tok-var">$HOME</span>            <span class="tok-comment"># tu directorio home</span>
+<span class="tok-cmd">echo</span> <span class="tok-var">$USER</span>            <span class="tok-comment"># tu nombre de usuario</span>
+<span class="tok-cmd">echo</span> <span class="tok-var">$SHELL</span>           <span class="tok-comment"># shell que estás usando</span>
+<span class="tok-cmd">echo</span> <span class="tok-var">$PATH</span>            <span class="tok-comment"># rutas donde bash busca ejecutables</span>
+<span class="tok-cmd">echo</span> <span class="tok-var">$PWD</span>             <span class="tok-comment"># directorio actual (igual que pwd)</span>
+<span class="tok-cmd">echo</span> <span class="tok-var">$?</span>              <span class="tok-comment"># exit code del último comando (0=éxito)</span>
+
+<span class="tok-comment"># Crear y exportar variables</span>
+<span class="tok-var">MI_VAR</span>=<span class="tok-string">"hola"</span>          <span class="tok-comment"># variable local al shell actual</span>
+<span class="tok-cmd">export</span> <span class="tok-var">MI_VAR</span>=<span class="tok-string">"hola"</span>  <span class="tok-comment"># disponible para procesos hijos</span>
+
+<span class="tok-comment"># Agregar al PATH (para instalar herramientas en ~/bin)</span>
+<span class="tok-cmd">mkdir</span> <span class="tok-flag">-p</span> ~/bin
+<span class="tok-cmd">export</span> <span class="tok-var">PATH</span>=<span class="tok-string">"$HOME/bin:$PATH"</span>
+
+<span class="tok-comment"># Cómo bash encuentra los comandos</span>
+<span class="tok-cmd">which</span> python3          <span class="tok-comment"># muestra la ruta del ejecutable</span>
+<span class="tok-cmd">type</span> ls                <span class="tok-comment"># más info: si es alias, builtin o externo</span>
+<span class="tok-cmd">command</span> <span class="tok-flag">-v</span> git         <span class="tok-comment"># para scripts: exit code 0 si existe</span></code></pre>
+      </div>
+
+      <div class="callout info">
+        <span class="callout-icon">ℹ</span>
+        <div><strong>El .bashrc y el .bash_profile:</strong> Las variables que defines en la terminal se pierden al cerrarla. Para hacerlas permanentes, agregalas a <code class="inline">~/.bashrc</code> (shells interactivos no-login) o <code class="inline">~/.bash_profile</code> (login shells). Después de editar: <code class="inline">source ~/.bashrc</code> para aplicar sin reiniciar.</div>
+      </div>
+
+      <div class="quiz" id="q02a">
+        <div class="quiz-title">Quiz — Módulo 02</div>
+        <div class="quiz-q">Querés guardar tanto stdout como stderr de un comando en un archivo de log, y también verlo en pantalla al mismo tiempo. ¿Cuál es el comando correcto?</div>
+        <div class="quiz-opts">
+          <button class="quiz-opt" onclick="answerQuiz('q02a',0,1,'Correcto. tee lee stdin y escribe a stdout Y al archivo simultáneamente. El 2>&1 redirige stderr al mismo lugar que stdout (el pipe hacia tee).')">A) <code>comando 2>&1 | tee archivo.log</code></button>
+          <button class="quiz-opt" onclick="answerQuiz('q02a',1,1,'Incorrecto. Esto redirige stdout al archivo pero stderr se pierde y no ves nada en pantalla.')">B) <code>comando > archivo.log</code></button>
+          <button class="quiz-opt" onclick="answerQuiz('q02a',2,1,'Incorrecto. Esto guarda stderr en un archivo pero no stdout, y tampoco lo muestra en pantalla.')">C) <code>comando 2> archivo.log</code></button>
+        </div>
+        <div class="quiz-feedback"></div>
+        <button class="quiz-reset">reintentar</button>
+      </div>
+
+      <div class="quiz" id="q02b">
+        <div class="quiz-title">Quiz — Módulo 02</div>
+        <div class="quiz-q">¿Qué hace el atajo Ctrl+R en la terminal?</div>
+        <div class="quiz-opts">
+          <button class="quiz-opt" onclick="answerQuiz('q02b',0,1,'Incorrecto. Para reiniciar la terminal podés usar el comando reset o Ctrl+L para limpiar pantalla.')">A) Reinicia la terminal</button>
+          <button class="quiz-opt" onclick="answerQuiz('q02b',1,1,'Correcto. Ctrl+R activa la búsqueda reversa en el historial. Seguí presionando Ctrl+R para ver matches anteriores, Enter para ejecutar.')">B) Busca en el historial de comandos (reverse search)</button>
+          <button class="quiz-opt" onclick="answerQuiz('q02b',2,1,'Incorrecto. Ctrl+C mata el proceso actual. Ctrl+R es para buscar en el historial.')">C) Recarga el .bashrc</button>
+        </div>
+        <div class="quiz-feedback"></div>
+        <button class="quiz-reset">reintentar</button>
+      </div>
+
+      <div class="exercise">
+        <div class="exercise-label">Ejercicio práctico</div>
+        <p>Usando solo pipes y redirección, encontrá los 5 archivos más grandes de tu directorio home sin usar <code class="inline">find</code>. Pista: usá <code class="inline">du</code>, <code class="inline">sort</code> y <code class="inline">head</code>. Luego redirigí el resultado a un archivo llamado <code class="inline">grandes.txt</code>.</p>
+      </div>
+    </section>
+
+    <hr class="mod-divider">
+
+    <!-- ───── MÓDULO 03 ───── -->
+    <section class="module" id="mod03">
+      <div class="module-header">
+        <span class="module-number">MOD 03</span>
+        <div>
+          <div class="module-title">Filesystem, permisos e inodos</div>
+          <div class="module-subtitle">El modelo de seguridad de Unix — entendido de verdad</div>
+        </div>
+      </div>
+
+      <div class="prose">
+        <p>Los permisos de Linux no son magia negra. Son un sistema matemático simple pero poderoso. Entenderlos bien te va a ahorrar horas de frustración y vas a dejar de copiar soluciones de Stack Overflow sin entender qué hacen.</p>
+      </div>
+
+      <h3 class="section-title">El modelo de permisos Unix</h3>
+
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><span class="code-label">anatomía de los permisos</span><button class="copy-btn">copiar</button></div>
+        <pre><code><span class="tok-cmd">ls</span> <span class="tok-flag">-la</span> /etc/passwd
+
+<span class="tok-out">-rw-r--r-- 1 root root 2847 Jan 15 10:23 /etc/passwd
+│└──┬──┘└──┬──┘└──┬──┘
+│   │      │      └─── permisos de otros (others)
+│   │      └────────── permisos del grupo (group)
+│   └───────────────── permisos del owner (user)
+└───────────────────── tipo de archivo (- = regular)</span>
+
+<span class="tok-comment"># Cada grupo tiene 3 bits: r (read=4) w (write=2) x (execute=1)</span>
+<span class="tok-out">rwx = 7  (4+2+1)  — todos los permisos
+rw- = 6  (4+2+0)  — leer y escribir
+r-x = 5  (4+0+1)  — leer y ejecutar
+r-- = 4  (4+0+0)  — solo leer
+--- = 0  (0+0+0)  — sin permisos</span>
+
+<span class="tok-comment"># Entonces 644 = rw-r--r-- (dueño: leer/escribir, grupo y otros: solo leer)</span>
+<span class="tok-comment"># Y 755 = rwxr-xr-x (dueño: todo, grupo y otros: leer y ejecutar)</span></code></pre>
+      </div>
+
+      <h3 class="section-title">chmod y chown — cambiar permisos y dueño</h3>
+
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><span class="code-label">modificar permisos</span><button class="copy-btn">copiar</button></div>
+        <pre><code><span class="tok-comment"># chmod con notación octal (la más común)</span>
+<span class="tok-cmd">chmod</span> 644 archivo.txt    <span class="tok-comment"># rw-r--r-- (archivo de texto típico)</span>
+<span class="tok-cmd">chmod</span> 755 script.sh      <span class="tok-comment"># rwxr-xr-x (script ejecutable)</span>
+<span class="tok-cmd">chmod</span> 600 ~/.ssh/id_rsa  <span class="tok-comment"># rw------- (clave privada SSH — obligatorio)</span>
+<span class="tok-cmd">chmod</span> 700 ~/.ssh/        <span class="tok-comment"># rwx------ (directorio SSH)</span>
+<span class="tok-cmd">chmod</span> <span class="tok-flag">-R</span> 755 directorio/ <span class="tok-comment"># recursivo</span>
+
+<span class="tok-comment"># chmod con notación simbólica (más legible)</span>
+<span class="tok-cmd">chmod</span> u+x script.sh      <span class="tok-comment"># agregar ejecución al user (dueño)</span>
+<span class="tok-cmd">chmod</span> g-w archivo        <span class="tok-comment"># quitar escritura al grupo</span>
+<span class="tok-cmd">chmod</span> o=r archivo        <span class="tok-comment"># otros: solo lectura (=, no + ni -)</span>
+<span class="tok-cmd">chmod</span> a+r archivo        <span class="tok-comment"># a = all (u+g+o)</span>
+
+<span class="tok-comment"># chown — cambiar dueño y/o grupo</span>
+<span class="tok-cmd">chown</span> usuario archivo             <span class="tok-comment"># cambiar dueño</span>
+<span class="tok-cmd">chown</span> usuario:grupo archivo       <span class="tok-comment"># cambiar dueño y grupo</span>
+<span class="tok-cmd">chown</span> :grupo archivo              <span class="tok-comment"># solo cambiar grupo</span>
+<span class="tok-cmd">chown</span> <span class="tok-flag">-R</span> usuario:grupo directorio/ <span class="tok-comment"># recursivo</span></code></pre>
+      </div>
+
+      <div class="callout warn">
+        <span class="callout-icon">⚠</span>
+        <div><strong>Trampa clásica:</strong> Nunca pongas <code class="inline">chmod 777</code> a algo "para que funcione". Eso le da permisos de escritura a CUALQUIER usuario del sistema. Es un agujero de seguridad. La solución correcta es entender por qué falla y usar el permiso mínimo necesario.</div>
+      </div>
+
+      <h3 class="section-title">Inodos — la base del filesystem</h3>
+      <div class="prose">
+        <p>Un <em>inodo</em> es la estructura de datos que el kernel usa para representar un archivo. Contiene todos los metadatos — permisos, dueño, timestamps, punteros a los bloques de datos — pero <strong>no el nombre</strong>. El nombre del archivo vive en el directorio que apunta al inodo.</p>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><span class="code-label">explorar inodos</span><button class="copy-btn">copiar</button></div>
+        <pre><code><span class="tok-comment"># Ver número de inodo de un archivo</span>
+<span class="tok-cmd">ls</span> <span class="tok-flag">-i</span> archivo.txt
+<span class="tok-out">1234567 archivo.txt</span>
+
+<span class="tok-comment"># Ver información completa del inodo</span>
+<span class="tok-cmd">stat</span> archivo.txt
+<span class="tok-out">  File: archivo.txt
+  Size: 1024         Blocks: 8          IO Block: 4096
+Device: fd01h/64769d Inode: 1234567     Links: 1
+Access: (0644/-rw-r--r--)  Uid: (1000/usuario)   Gid: (1000/usuario)
+Access: 2025-01-15 10:23:44  (atime)
+Modify: 2025-01-14 18:02:11  (mtime)
+Change: 2025-01-14 18:02:11  (ctime)</span>
+
+<span class="tok-comment"># Hard links — dos nombres para el mismo inodo</span>
+<span class="tok-cmd">ln</span> archivo.txt otro_nombre.txt    <span class="tok-comment"># mismo inodo, distinto nombre</span>
+<span class="tok-cmd">ls</span> <span class="tok-flag">-i</span> archivo.txt otro_nombre.txt  <span class="tok-comment"># mismo número</span>
+
+<span class="tok-comment"># Soft links (symlinks) — apuntan al nombre, no al inodo</span>
+<span class="tok-cmd">ln</span> <span class="tok-flag">-s</span> /ruta/original /ruta/enlace
+<span class="tok-cmd">ls</span> <span class="tok-flag">-la</span> /ruta/enlace              <span class="tok-out"># -> muestra a dónde apunta</span>
+
+<span class="tok-comment"># Ver uso de inodos (agotarlos también "llena" el disco)</span>
+<span class="tok-cmd">df</span> <span class="tok-flag">-i</span>                            <span class="tok-comment"># uso de inodos por partición</span></code></pre>
+      </div>
+
+      <h3 class="section-title">Montaje de discos y particiones</h3>
+
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><span class="code-label">montar y desmontar filesystems</span><button class="copy-btn">copiar</button></div>
+        <pre><code><span class="tok-comment"># Ver discos y particiones</span>
+<span class="tok-cmd">lsblk</span>                   <span class="tok-comment"># árbol de dispositivos de bloque</span>
+<span class="tok-cmd">lsblk</span> <span class="tok-flag">-f</span>               <span class="tok-comment"># + filesystem type, UUID, punto de montaje</span>
+<span class="tok-cmd">fdisk</span> <span class="tok-flag">-l</span>               <span class="tok-comment"># listado detallado de particiones</span>
+
+<span class="tok-comment"># Ver qué está montado</span>
+<span class="tok-cmd">df</span> <span class="tok-flag">-h</span>                   <span class="tok-comment"># uso del disco (human readable)</span>
+<span class="tok-cmd">mount</span> | <span class="tok-cmd">column</span> <span class="tok-flag">-t</span>     <span class="tok-comment"># ver todos los montajes</span>
+<span class="tok-cmd">findmnt</span>                  <span class="tok-comment"># árbol de montajes (más legible)</span>
+
+<span class="tok-comment"># Montar manualmente (necesita sudo)</span>
+<span class="tok-cmd">sudo</span> <span class="tok-cmd">mount</span> /dev/sdb1 /mnt/usb
+<span class="tok-cmd">sudo</span> <span class="tok-cmd">mount</span> <span class="tok-flag">-t</span> ext4 /dev/sdb1 /mnt/datos
+
+<span class="tok-comment"># Desmontar</span>
+<span class="tok-cmd">sudo</span> <span class="tok-cmd">umount</span> /mnt/usb    <span class="tok-comment"># (no "unmount" — es "umount")</span>
+
+<span class="tok-comment"># Montaje automático: /etc/fstab</span>
+<span class="tok-cmd">cat</span> /etc/fstab
+<span class="tok-out"># UUID=xxxx /           ext4   defaults     0 1
+# UUID=yyyy /boot/efi   vfat   umask=0077   0 2</span></code></pre>
+      </div>
+
+      <div class="quiz" id="q03a">
+        <div class="quiz-title">Quiz — Módulo 03</div>
+        <div class="quiz-q">¿Cuál es el permiso octal correcto para una clave privada SSH en ~/.ssh/id_rsa?</div>
+        <div class="quiz-opts">
+          <button class="quiz-opt" onclick="answerQuiz('q03a',0,1,'Incorrecto. 644 le da permisos de lectura al grupo y a otros. SSH rechaza claves privadas con permisos demasiado abiertos.')">A) 644 (rw-r--r--)</button>
+          <button class="quiz-opt" onclick="answerQuiz('q03a',1,1,'Correcto. 600 (rw-------) significa que solo el dueño puede leer y escribir. El cliente SSH exige esto y te dará error si los permisos son más abiertos: "UNPROTECTED PRIVATE KEY FILE".')">B) 600 (rw-------)</button>
+          <button class="quiz-opt" onclick="answerQuiz('q03a',2,1,'Incorrecto. 755 daría permisos de ejecución al dueño y de lectura a todos. Las claves privadas nunca deben ser legibles por otros usuarios.')">C) 755 (rwxr-xr-x)</button>
+          <button class="quiz-opt" onclick="answerQuiz('q03a',3,1,'Incorrecto. 777 es el permiso más inseguro posible. SSH lo rechaza explícitamente.')">D) 777 (rwxrwxrwx)</button>
+        </div>
+        <div class="quiz-feedback"></div>
+        <button class="quiz-reset">reintentar</button>
+      </div>
+
+      <div class="exercise">
+        <div class="exercise-label">Ejercicio práctico</div>
+        <p>Creá un archivo <code class="inline">test.sh</code> con <code class="inline">echo "hola"</code> dentro. Intentá ejecutarlo — va a fallar. Usá <code class="inline">ls -li</code> para ver sus permisos e inodo, luego dale permisos de ejecución con <code class="inline">chmod</code> y ejecutalo. Finalmente creá un symlink hacia él y verificá con <code class="inline">stat</code> que el symlink y el original tienen inodos distintos.</p>
+      </div>
+    </section>
+
+    <hr class="mod-divider">
+
+    <!-- ───── MÓDULO 04 ───── -->
+    <section class="module" id="mod04">
+      <div class="module-header">
+        <span class="module-number">MOD 04</span>
+        <div>
+          <div class="module-title">Gestión de paquetes en Bazzite</div>
+          <div class="module-subtitle">rpm-ostree, Flatpak, Distrobox y Nix — el stack completo</div>
+        </div>
+      </div>
+
+      <div class="prose">
+        <p>Bazzite es diferente a Ubuntu o Arch en cómo maneja el software. El sistema base es <em>inmutable</em> — no podés romperlo instalando algo mal. Pero esto significa que tenés que entender cuándo usar cada herramienta del stack.</p>
+      </div>
+
+      <h3 class="section-title">La arquitectura de paquetes de Bazzite</h3>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Herramienta</th><th>Para qué</th><th>Scope</th><th>Cuándo usar</th></tr></thead>
+          <tbody>
+            <tr><td>rpm-ostree</td><td>Paquetes del sistema base</td><td>Sistema (inmutable)</td><td>Herramientas que necesitan estar en el PATH del sistema. Se aplican en el próximo boot.</td></tr>
+            <tr><td>Flatpak</td><td>Aplicaciones de escritorio</td><td>Usuario o sistema</td><td>Apps GUI: browsers, editores, clientes de correo. Sandboxeadas.</td></tr>
+            <tr><td>Distrobox</td><td>Cualquier paquete en contenedores</td><td>Contenedor</td><td>Cuando necesitás herramientas de desarrollo que no están en Fedora o preferís otra distro.</td></tr>
+            <tr><td>Nix/Homebrew</td><td>Herramientas de desarrollo</td><td>Usuario</td><td>CLIs, SDKs, lenguajes. Sin root, reproducible.</td></tr>
+            <tr><td>pip/npm/cargo</td><td>Dependencias de proyectos</td><td>Proyecto</td><td>Siempre dentro de virtualenvs/workspaces del proyecto.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="section-title">rpm-ostree — el sistema base</h3>
+
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><span class="code-label">rpm-ostree — paquetes del sistema</span><button class="copy-btn">copiar</button></div>
+        <pre><code><span class="tok-comment"># Ver el estado del sistema (qué imagen base tenés)</span>
+<span class="tok-cmd">rpm-ostree</span> status
+
+<span class="tok-comment"># Instalar un paquete del sistema</span>
+<span class="tok-comment"># (Se "layerea" sobre la imagen base, se aplica al reboot)</span>
+<span class="tok-cmd">rpm-ostree</span> install htop neovim
+
+<span class="tok-comment"># El reboot aplica los cambios</span>
+<span class="tok-cmd">systemctl</span> reboot
+
+<span class="tok-comment"># Sin reboot si querés probar primero (modo overlay)</span>
+<span class="tok-cmd">rpm-ostree</span> install <span class="tok-flag">--apply-live</span> htop
+
+<span class="tok-comment"># Listar paquetes instalados por encima del sistema base</span>
+<span class="tok-cmd">rpm-ostree</span> status <span class="tok-flag">-v</span>
+
+<span class="tok-comment"># Desinstalar</span>
+<span class="tok-cmd">rpm-ostree</span> uninstall htop
+
+<span class="tok-comment"># Ver historial de deployments (podés hacer rollback)</span>
+<span class="tok-cmd">rpm-ostree</span> history
+
+<span class="tok-comment"># Rollback al deployment anterior — SÚPER PODEROSO</span>
+<span class="tok-cmd">rpm-ostree</span> rollback
+
+<span class="tok-comment"># Actualizar el sistema base</span>
+<span class="tok-cmd">rpm-ostree</span> upgrade</code></pre>
+      </div>
+
+      <div class="callout bazzite">
+        <span class="callout-icon">⬡</span>
+        <div><strong>Por qué es inmutable:</strong> Si una actualización rompe algo, podés hacer <code class="inline">rpm-ostree rollback</code> y volver al estado anterior exacto. Es como Git pero para tu sistema operativo completo. Esto hace Bazzite ideal para aprender sin miedo a romper nada permanentemente.</div>
+      </div>
+
+      <h3 class="section-title">Flatpak — aplicaciones de escritorio</h3>
+
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><span class="code-label">flatpak — apps GUI sandboxeadas</span><button class="copy-btn">copiar</button></div>
+        <pre><code><span class="tok-comment"># Buscar una aplicación</span>
+<span class="tok-cmd">flatpak</span> search firefox
+
+<span class="tok-comment"># Instalar (por defecto del Flathub remoto)</span>
+<span class="tok-cmd">flatpak</span> install flathub org.mozilla.firefox
+<span class="tok-cmd">flatpak</span> install flathub com.spotify.Client
+
+<span class="tok-comment"># Listar apps instaladas</span>
+<span class="tok-cmd">flatpak</span> list
+<span class="tok-cmd">flatpak</span> list <span class="tok-flag">--app</span>          <span class="tok-comment"># solo apps (sin runtimes)</span>
+
+<span class="tok-comment"># Actualizar todas las apps Flatpak</span>
+<span class="tok-cmd">flatpak</span> update
+
+<span class="tok-comment"># Desinstalar</span>
+<span class="tok-cmd">flatpak</span> uninstall org.mozilla.firefox
+
+<span class="tok-comment"># Ver permisos de una app (sandbox)</span>
+<span class="tok-cmd">flatpak</span> info <span class="tok-flag">--show-permissions</span> org.mozilla.firefox
+
+<span class="tok-comment"># Overridear permisos (con Flatseal es más fácil)</span>
+<span class="tok-cmd">flatpak</span> override <span class="tok-flag">--user</span> <span class="tok-flag">--filesystem=home</span> com.spotify.Client</code></pre>
+      </div>
+
+      <h3 class="section-title">Distrobox — el as bajo la manga</h3>
+      <div class="prose">
+        <p><em>Distrobox</em> es la herramienta más poderosa del stack de Bazzite. Te permite crear contenedores con cualquier distribución Linux (Ubuntu, Arch, Debian...) que se integran totalmente con tu sistema: comparten home, X11/Wayland, pulseaudio, y podés exportar aplicaciones al escritorio como si fueran nativas.</p>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><span class="code-label">distrobox — tu laboratorio de desarrollo</span><button class="copy-btn">copiar</button></div>
+        <pre><code><span class="tok-comment"># Crear un contenedor Ubuntu para desarrollo</span>
+<span class="tok-cmd">distrobox</span> create <span class="tok-flag">--name</span> ubuntu-dev <span class="tok-flag">--image</span> ubuntu:24.04
+
+<span class="tok-comment"># Crear un Arch Linux (para tener acceso al AUR)</span>
+<span class="tok-cmd">distrobox</span> create <span class="tok-flag">--name</span> arch-dev <span class="tok-flag">--image</span> archlinux:latest
+
+<span class="tok-comment"># Entrar al contenedor</span>
+<span class="tok-cmd">distrobox</span> enter ubuntu-dev
+
+<span class="tok-comment"># Dentro del contenedor: instalás lo que necesitás</span>
+<span class="tok-out">[ubuntu-dev] $</span> <span class="tok-cmd">sudo</span> apt install build-essential nodejs npm
+<span class="tok-out">[ubuntu-dev] $</span> <span class="tok-cmd">sudo</span> apt install python3-pip libssl-dev
+
+<span class="tok-comment"># Exportar un binario al host (lo podés usar desde Bazzite)</span>
+<span class="tok-out">[ubuntu-dev] $</span> <span class="tok-cmd">distrobox-export</span> <span class="tok-flag">--bin</span> /usr/bin/node
+<span class="tok-out">[ubuntu-dev] $</span> <span class="tok-cmd">distrobox-export</span> <span class="tok-flag">--app</span> code  <span class="tok-comment"># exportar VS Code como app</span>
+
+<span class="tok-comment"># Desde el host: ejecutar comando en el contenedor sin entrar</span>
+<span class="tok-cmd">distrobox</span> run <span class="tok-flag">--name</span> ubuntu-dev <span class="tok-flag">--</span> npm install
+
+<span class="tok-comment"># Ver contenedores</span>
+<span class="tok-cmd">distrobox</span> list
+
+<span class="tok-comment"># Parar / eliminar</span>
+<span class="tok-cmd">distrobox</span> stop ubuntu-dev
+<span class="tok-cmd">distrobox</span> rm ubuntu-dev</code></pre>
+      </div>
+
+      <div class="callout tip">
+        <span class="callout-icon">💡</span>
+        <div><strong>Flujo recomendado para desarrollo:</strong> Usá Distrobox con Ubuntu o Fedora para tus proyectos de desarrollo. Instalá todas las dependencias (Node, Python, Rust...) dentro del contenedor. Tu sistema base de Bazzite queda limpio, y si algo se rompe, eliminás el contenedor y creás uno nuevo. Es el balance perfecto entre flexibilidad y estabilidad.</div>
+      </div>
+
+      <div class="quiz" id="q04a">
+        <div class="quiz-title">Quiz — Módulo 04</div>
+        <div class="quiz-q">Instalaste un paquete con <code>rpm-ostree install neovim</code> pero neovim no aparece disponible todavía. ¿Por qué?</div>
+        <div class="quiz-opts">
+          <button class="quiz-opt" onclick="answerQuiz('q04a',0,0,'Correcto. rpm-ostree prepara el nuevo deployment con el paquete instalado, pero lo aplica en el próximo boot. Podés usar --apply-live para aplicar sin reboot (no siempre disponible para todos los paquetes).')">A) Porque rpm-ostree aplica los cambios en el próximo reboot — el sistema base es inmutable</button>
+          <button class="quiz-opt" onclick="answerQuiz('q04a',1,0,'Incorrecto. Neovim está disponible en los repositorios de Fedora, el problema no es que no exista el paquete.')">B) Porque neovim no existe en los repositorios de Fedora</button>
+          <button class="quiz-opt" onclick="answerQuiz('q04a',2,0,'Incorrecto. rpm-ostree no requiere permisos de root para layerear paquetes — sí requiere sudo, pero ese no es el problema aquí.')">C) Porque necesitás ser root para instalar paquetes del sistema</button>
+        </div>
+        <div class="quiz-feedback"></div>
+        <button class="quiz-reset">reintentar</button>
+      </div>
+
+      <div class="quiz" id="q04b">
+        <div class="quiz-title">Quiz — Módulo 04</div>
+        <div class="quiz-q">Necesitás instalar una versión específica de Node.js con npm para un proyecto. ¿Cuál es la mejor estrategia en Bazzite?</div>
+        <div class="quiz-opts">
+          <button class="quiz-opt" onclick="answerQuiz('q04b',0,2,'Incorrecto. Instalar Node con rpm-ostree mezcla dependencias del proyecto con el sistema base, y es difícil mantener múltiples versiones.')">A) Instalarlo con rpm-ostree install nodejs</button>
+          <button class="quiz-opt" onclick="answerQuiz('q04b',1,2,'Incorrecto. Flatpak es para aplicaciones GUI, no para herramientas de línea de comandos y SDKs de desarrollo.')">B) Instalarlo como Flatpak</button>
+          <button class="quiz-opt" onclick="answerQuiz('q04b',2,2,'Correcto. Distrobox te da un ambiente aislado donde podés instalar exactamente la versión que necesitás sin afectar el sistema. Podés tener múltiples contenedores con diferentes versiones de Node.')">C) Crear un contenedor Distrobox y usar nvm dentro para gestionar la versión</button>
+        </div>
+        <div class="quiz-feedback"></div>
+        <button class="quiz-reset">reintentar</button>
+      </div>
+
+      <div class="exercise">
+        <div class="exercise-label">Ejercicio práctico</div>
+        <p>Creá un contenedor Distrobox con Ubuntu 24.04. Dentro de él, instalá <code class="inline">curl</code> y <code class="inline">git</code>, luego instalá <code class="inline">nvm</code> (Node Version Manager) y con él instalá Node 20. Verificá que funciona con <code class="inline">node --version</code>. Finalmente exportá el binario <code class="inline">node</code> al sistema host y verificá que lo podés usar desde Bazzite.</p>
+      </div>
+    </section>
+
+    <!-- LESSON NAV -->
+    <div class="lesson-nav">
+      <a href="fase0.html">
+        <div class="nav-dir">← fase anterior</div>
+        <div class="nav-title">Fase 0: Antes de empezar</div>
+      </a>
+      <a href="fase2.html" class="next">
+        <div class="nav-dir">siguiente fase →</div>
+        <div class="nav-title">Fase 2: Dominio del shell</div>
+      </a>
+    </div>
+
+  </main>
+</div>
+
+<script src="assets/course.js"></script>
+<script>
+function answerQuiz(id, chosen, correct, explanation) {
+  const quiz = document.getElementById(id);
+  const opts = quiz.querySelectorAll('.quiz-opt');
+  const feedback = quiz.querySelector('.quiz-feedback');
+  opts.forEach(o => o.disabled = true);
+  opts[chosen].classList.add(chosen === correct ? 'correct' : 'wrong');
+  if (chosen !== correct) opts[correct].classList.add('correct');
+  feedback.className = 'quiz-feedback show ' + (chosen === correct ? 'ok' : 'fail');
+  feedback.textContent = (chosen === correct ? '✓ Correcto. ' : '✗ Incorrecto. ') + explanation;
+  document.querySelectorAll('.quiz-reset').forEach(btn => {
+    btn.onclick = () => {
+      const q = btn.closest('.quiz');
+      q.querySelectorAll('.quiz-opt').forEach(o => { o.disabled=false; o.classList.remove('correct','wrong'); });
+      q.querySelector('.quiz-feedback').className = 'quiz-feedback';
+    };
+  });
+  updateProgressUI();
+}
+function updateProgressUI() {
+  const total = document.querySelectorAll('.quiz').length;
+  const done = document.querySelectorAll('.quiz-opt.correct, .quiz-opt.wrong').length;
+  const answered = document.querySelectorAll('.quiz').length - document.querySelectorAll('.quiz-opt:not([disabled])').length/4;
+  const bar = document.querySelector('.progress-fill');
+  const quizzes = document.querySelectorAll('.quiz');
+  let cnt = 0;
+  quizzes.forEach(q => { if(q.querySelector('.quiz-opt[disabled]')) cnt++; });
+  if(bar) bar.style.width = Math.round((cnt/total)*100)+'%';
+  const label = document.querySelector('.sidebar .progress-bar + div');
+  if(label) label.textContent = cnt + ' / ' + total + ' quizzes';
+}
+</script>
+</body>
+</html>

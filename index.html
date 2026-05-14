@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Linux: de 0 a Senior Developer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Syne:wght@400;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+.hero{min-height:calc(100vh - 56px);display:flex;align-items:center;justify-content:center;text-align:center;padding:4rem 2rem;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 50% at 50% 0%,rgba(91,143,255,0.08) 0%,transparent 70%);pointer-events:none}
+.hero-inner{max-width:720px;position:relative}
+.hero-tag{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;color:var(--accent);background:rgba(91,143,255,0.08);border:1px solid rgba(91,143,255,0.2);padding:6px 16px;border-radius:20px;margin-bottom:2rem}
+.hero-title{font-family:var(--display);font-weight:800;font-size:clamp(2.5rem,6vw,4rem);line-height:1.05;color:var(--text);margin-bottom:1.25rem}
+.hero-title span{color:var(--accent)}
+.hero-desc{font-size:1.05rem;color:var(--muted);line-height:1.7;margin-bottom:2.5rem;max-width:560px;margin-left:auto;margin-right:auto}
+.hero-btns{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap}
+.btn-primary{background:var(--accent);color:#fff;font-family:var(--sans);font-weight:500;font-size:15px;padding:12px 28px;border-radius:8px;text-decoration:none;transition:opacity .15s}
+.btn-primary:hover{opacity:.85}
+.btn-secondary{background:transparent;color:var(--text);font-family:var(--sans);font-weight:500;font-size:15px;padding:12px 28px;border-radius:8px;text-decoration:none;border:1px solid var(--border2);transition:border-color .15s,color .15s}
+.btn-secondary:hover{border-color:var(--accent);color:var(--accent)}
+
+.stats{display:flex;gap:2.5rem;justify-content:center;margin-top:3rem;flex-wrap:wrap}
+.stat{text-align:center}
+.stat-num{font-family:var(--display);font-weight:800;font-size:2rem;color:var(--text)}
+.stat-label{font-size:13px;color:var(--muted);margin-top:2px}
+
+.phases-section{padding:5rem 2rem;max-width:1000px;margin:0 auto}
+.section-label{font-family:var(--mono);font-size:11px;color:var(--accent);text-transform:uppercase;letter-spacing:.1em;margin-bottom:.75rem}
+.section-title{font-family:var(--display);font-weight:800;font-size:2rem;color:var(--text);margin-bottom:.75rem}
+.section-desc{font-size:15px;color:var(--muted);margin-bottom:3rem;max-width:560px}
+
+.phases-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:1.25rem}
+.phase-card{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:1.75rem;text-decoration:none;transition:border-color .2s,background .2s;display:block;position:relative;overflow:hidden}
+.phase-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:14px 14px 0 0}
+.phase-card.f2::before{background:var(--accent)}
+.phase-card.f3::before{background:var(--accent2)}
+.phase-card.f4::before{background:var(--red)}
+.phase-card.f0::before{background:var(--amber)}
+.phase-card.f1::before{background:var(--green)}
+.phase-card.f5::before{background:var(--teal)}
+.phase-card:hover{border-color:var(--border2);background:var(--bg3)}
+.phase-num{font-family:var(--mono);font-size:11px;color:var(--muted);margin-bottom:.75rem}
+.phase-name{font-family:var(--display);font-weight:700;font-size:1.15rem;color:var(--text);margin-bottom:.5rem}
+.phase-blurb{font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:1.25rem}
+.phase-mods{display:flex;flex-direction:column;gap:4px}
+.phase-mod{font-family:var(--mono);font-size:11px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.phase-mod::before{content:'';width:4px;height:4px;border-radius:50%;background:var(--border2);flex-shrink:0}
+.phase-footer{display:flex;align-items:center;justify-content:space-between;margin-top:1.25rem;padding-top:1.25rem;border-top:1px solid var(--border)}
+.phase-weeks{font-size:12px;color:var(--muted);font-family:var(--mono)}
+.phase-arrow{font-size:18px;color:var(--muted)}
+
+.stack-section{background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:4rem 2rem}
+.stack-inner{max-width:1000px;margin:0 auto}
+.stack-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin-top:2.5rem}
+.stack-item{display:flex;align-items:center;gap:10px;padding:.75rem 1rem;background:var(--bg3);border:1px solid var(--border);border-radius:8px;font-size:13px;color:var(--muted)}
+.stack-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+
+.footer{padding:3rem 2rem;text-align:center;border-top:1px solid var(--border)}
+.footer p{font-size:13px;color:var(--muted)}
+.footer code{font-family:var(--mono);font-size:12px;background:var(--bg3);padding:2px 8px;border-radius:4px;color:var(--teal)}
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <span class="topnav-logo">linux<span>.curso</span></span>
+  <div class="topnav-links">
+    <a href="fase0.html">Fase 0</a>
+    <a href="fase1.html">Fase 1</a>
+    <a href="fase2.html">Fase 2</a>
+    <a href="fase3.html">Fase 3</a>
+    <a href="fase4.html">Fase 4</a>
+    <a href="fase5.html">Fase 5</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-tag">
+      <span>●</span> Bazzite · Fedora · Hyprland
+    </div>
+    <h1 class="hero-title">Linux de <span>0 a senior</span><br>developer</h1>
+    <p class="hero-desc">Un curso práctico y completo para dominar Linux como developer. Desde la filosofía Unix hasta Hyprland, pasando por Docker, systemd, seguridad y CI/CD.</p>
+    <div class="hero-btns">
+      <a href="fase0.html" class="btn-primary">Empezar desde cero →</a>
+      <a href="#fases" class="btn-secondary">Ver contenido</a>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="stat-num">6</div><div class="stat-label">Fases</div></div>
+      <div class="stat"><div class="stat-num">24</div><div class="stat-label">Módulos</div></div>
+      <div class="stat"><div class="stat-num">16</div><div class="stat-label">Semanas</div></div>
+      <div class="stat"><div class="stat-num">100+</div><div class="stat-label">Ejercicios</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="phases-section" id="fases">
+  <div class="section-label">Contenido del curso</div>
+  <h2 class="section-title">6 fases, de 0 a experto</h2>
+  <p class="section-desc">Cada fase construye sobre la anterior. El contenido está pensado para Bazzite (Fedora Atomic), con comandos y ejemplos reales.</p>
+
+  <div class="phases-grid">
+    <a href="fase0.html" class="phase-card f0">
+      <div class="phase-num">FASE 00 · SEMANA 0</div>
+      <div class="phase-name">Antes de empezar</div>
+      <div class="phase-blurb">Para quien nunca ha tocado Linux. Qué es, cómo sobrevivir en la terminal y los conceptos que el resto del curso da por sabidos.</div>
+      <div class="phase-mods">
+        <div class="phase-mod">0A · Qué es Linux y cómo abrir una terminal</div>
+        <div class="phase-mod">0B · sudo, root y permisos básicos</div>
+        <div class="phase-mod">0C · Editar archivos y leer la documentación</div>
+        <div class="phase-mod">0D · Archivos, grupos y debugging básico</div>
+      </div>
+      <div class="phase-footer"><span class="phase-weeks">1 semana · 4 módulos</span><span class="phase-arrow">→</span></div>
+    </a>
+
+    <a href="fase1.html" class="phase-card f1">
+      <div class="phase-num">FASE 01 · SEMANAS 1–3</div>
+      <div class="phase-name">El sistema desde cero</div>
+      <div class="phase-blurb">Cómo piensa Linux. La terminal como herramienta real. Permisos, filesystem y el stack de paquetes de Bazzite.</div>
+      <div class="phase-mods">
+        <div class="phase-mod">01 · Filosofía Unix y estructura del sistema</div>
+        <div class="phase-mod">02 · Terminal y Bash desde cero</div>
+        <div class="phase-mod">03 · Filesystem, permisos e inodos</div>
+        <div class="phase-mod">04 · Paquetes en Bazzite: rpm-ostree, Flatpak, Distrobox</div>
+      </div>
+      <div class="phase-footer"><span class="phase-weeks">3 semanas · 4 módulos</span><span class="phase-arrow">→</span></div>
+    </a>
+
+    <a href="fase2.html" class="phase-card f2">
+      <div class="phase-num">FASE 02 · SEMANAS 4–6</div>
+      <div class="phase-name">Dominio del shell</div>
+      <div class="phase-blurb">Scripting real, herramientas de texto que todo developer debe dominar, procesos y Neovim como IDE.</div>
+      <div class="phase-mods">
+        <div class="phase-mod">05 · Bash scripting avanzado</div>
+        <div class="phase-mod">06 · grep, awk, sed, find, jq</div>
+        <div class="phase-mod">07 · Procesos, señales y jobs</div>
+        <div class="phase-mod">08 · Neovim como IDE de developer</div>
+      </div>
+      <div class="phase-footer"><span class="phase-weeks">3 semanas · 4 módulos</span><span class="phase-arrow">→</span></div>
+    </a>
+
+    <a href="fase3.html" class="phase-card f3">
+      <div class="phase-num">FASE 03 · SEMANAS 7–9</div>
+      <div class="phase-name">Linux para desarrollo</div>
+      <div class="phase-blurb">Git avanzado, Docker, networking y el entorno de desarrollo perfecto con dotfiles y tmux.</div>
+      <div class="phase-mods">
+        <div class="phase-mod">09 · Git avanzado: hooks, rebase, worktrees</div>
+        <div class="phase-mod">10 · Docker y containers en Linux</div>
+        <div class="phase-mod">11 · Networking: SSH, tunnels, firewall</div>
+        <div class="phase-mod">12 · Dev environment: dotfiles, zsh, tmux</div>
+      </div>
+      <div class="phase-footer"><span class="phase-weeks">3 semanas · 4 módulos</span><span class="phase-arrow">→</span></div>
+    </a>
+
+    <a href="fase4.html" class="phase-card f4">
+      <div class="phase-num">FASE 04 · SEMANAS 10–12</div>
+      <div class="phase-name">Administración avanzada</div>
+      <div class="phase-blurb">systemd en profundidad, seguridad real, performance profiling y automatización con CI/CD.</div>
+      <div class="phase-mods">
+        <div class="phase-mod">13 · systemd: units, journald, timers</div>
+        <div class="phase-mod">14 · Seguridad: SELinux, hardening, GPG</div>
+        <div class="phase-mod">15 · Performance: perf, strace, tuning</div>
+        <div class="phase-mod">16 · CI/CD y automatización</div>
+      </div>
+      <div class="phase-footer"><span class="phase-weeks">3 semanas · 4 módulos</span><span class="phase-arrow">→</span></div>
+    </a>
+
+    <a href="fase5.html" class="phase-card f5">
+      <div class="phase-num">FASE 05 · SEMANAS 13–15</div>
+      <div class="phase-name">Hyprland y entorno custom</div>
+      <div class="phase-blurb">Wayland vs X11, instalación de Hyprland en Bazzite, el stack completo y ricing profesional.</div>
+      <div class="phase-mods">
+        <div class="phase-mod">17 · Wayland, X11 y el display stack</div>
+        <div class="phase-mod">18 · Hyprland: instalación y configuración</div>
+        <div class="phase-mod">19 · Stack completo: Waybar, Rofi, notificaciones</div>
+        <div class="phase-mod">20 · Ricing avanzado y dotfiles con Git</div>
+      </div>
+      <div class="phase-footer"><span class="phase-weeks">3 semanas · 4 módulos</span><span class="phase-arrow">→</span></div>
+    </a>
+  </div>
+</section>
+
+<section class="stack-section">
+  <div class="stack-inner">
+    <div class="section-label">Stack del curso</div>
+    <h2 class="section-title">Tecnologías que vas a dominar</h2>
+    <div class="stack-grid">
+      <div class="stack-item"><div class="stack-dot" style="background:var(--green)"></div>Bazzite / Fedora Atomic</div>
+      <div class="stack-item"><div class="stack-dot" style="background:var(--accent)"></div>Bash / Zsh / Fish</div>
+      <div class="stack-item"><div class="stack-dot" style="background:var(--accent)"></div>Neovim + LSP</div>
+      <div class="stack-item"><div class="stack-dot" style="background:var(--accent)"></div>Git avanzado</div>
+      <div class="stack-item"><div class="stack-dot" style="background:var(--accent2)"></div>Docker + Distrobox</div>
+      <div class="stack-item"><div class="stack-dot" style="background:var(--accent2)"></div>tmux + dotfiles</div>
+      <div class="stack-item"><div class="stack-dot" style="background:var(--red)"></div>systemd + journald</div>
+      <div class="stack-item"><div class="stack-dot" style="background:var(--red)"></div>SELinux + hardening</div>
+      <div class="stack-item"><div class="stack-dot" style="background:var(--teal)"></div>Hyprland + Wayland</div>
+      <div class="stack-item"><div class="stack-dot" style="background:var(--teal)"></div>Waybar + Rofi</div>
+      <div class="stack-item"><div class="stack-dot" style="background:var(--amber)"></div>CI/CD + Ansible</div>
+      <div class="stack-item"><div class="stack-dot" style="background:var(--amber)"></div>perf + strace</div>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <p>Abre cada fase en tu navegador · sin internet requerido · <code>file:///.../index.html</code></p>
+</footer>
+
+</body>
+</html>

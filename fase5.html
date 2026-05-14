@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fase 5 — Hyprland y entorno custom · Linux Curso</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,700;1,400&family=Syne:wght@400;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<nav class="topnav">
+  <a href="index.html" class="topnav-logo">linux<span>.curso</span></a>
+  <div class="topnav-links">
+    <a href="fase0.html">Fase 0</a>
+    <a href="fase1.html">Fase 1</a>
+    <a href="fase2.html">Fase 2</a>
+    <a href="fase3.html">Fase 3</a>
+    <a href="fase4.html">Fase 4</a>
+    <a href="fase5.html" class="active">Fase 5</a>
+  </div>
+  <a href="index.html" class="topnav-home">← Inicio</a>
+</nav>
+<div class="page-wrap">
+  <aside class="sidebar">
+    <div class="sidebar-section">Fase 5</div>
+    <a href="#mod17" class="active"><span class="mod-num">17</span>Wayland y X11</a>
+    <a href="#mod18"><span class="mod-num">18</span>Hyprland setup</a>
+    <a href="#mod19"><span class="mod-num">19</span>Stack completo</a>
+    <a href="#mod20"><span class="mod-num">20</span>Ricing avanzado</a>
+    <div class="sidebar-section">Progreso</div>
+    <div style="padding:0 1rem 1rem">
+      <div class="progress-bar"><div class="progress-fill" style="width:0%"></div></div>
+      <div style="font-size:11px;color:var(--muted);font-family:var(--mono)">0 / 8 quizzes</div>
+    </div>
+  </aside>
+  <main class="content">
+    <div class="phase-hero">
+      <div class="phase-tag">● Fase 5 · Semanas 13–15</div>
+      <h1 class="phase-title">Hyprland y<br><span>entorno custom</span></h1>
+      <p class="phase-desc">La fase final del curso. Con todo el conocimiento de Linux acumulado, ahora construís el entorno de trabajo definitivo: Hyprland en Bazzite, un stack visual completo con Waybar y Rofi, y tus dotfiles como código versionado y reproducible.</p>
+      <div class="phase-meta">
+        <div class="phase-meta-item">📅 <strong>3 semanas</strong> estimadas</div>
+        <div class="phase-meta-item">📦 <strong>4 módulos</strong></div>
+        <div class="phase-meta-item">🧪 <strong>8 quizzes</strong></div>
+        <div class="phase-meta-item">⚡ <strong>Bazzite</strong> específico</div>
+      </div>
+    </div>
+
+    <!-- MOD 17 -->
+    <section class="module" id="mod17">
+      <div class="module-header">
+        <span class="module-number">MOD 17</span>
+        <div>
+          <div class="module-title">Wayland, X11 y el display stack</div>
+          <div class="module-subtitle">Entender el stack gráfico de Linux desde los cimientos</div>
+        </div>
+      </div>
+      <div class="prose">
+        <p>Para configurar Hyprland correctamente necesitás entender qué es Wayland, por qué reemplaza a X11, cómo funciona el stack gráfico completo y qué implicaciones tiene para tus aplicaciones. No es magia — tiene una arquitectura clara.</p>
+      </div>
+
+      <h3 class="section-title">X11 vs Wayland — la diferencia real</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Aspecto</th><th>X11 (X.Org)</th><th>Wayland</th></tr></thead>
+          <tbody>
+            <tr><td>Arquitectura</td><td>Cliente-servidor: apps → X server → compositor</td><td>Las apps hablan directo al compositor (Wayland es el protocolo)</td></tr>
+            <tr><td>Seguridad</td><td>Cualquier app puede leer input de otras (keyloggers triviales)</td><td>Apps aisladas — no pueden ver input ni pantalla de otras</td></tr>
+            <tr><td>Latencia</td><td>Un hop extra (X server entre app y compositor)</td><td>Comunicación directa, menor latencia de input</td></tr>
+            <tr><td>Tearing</td><td>Frecuente sin VSync</td><td>Sin tearing por diseño (composición siempre)</td></tr>
+            <tr><td>Screensharing</td><td>Trivial — cualquier app puede capturar pantalla</td><td>Requiere protocolo explícito (xdg-desktop-portal)</td></tr>
+            <tr><td>Compatibilidad</td><td>Décadas de apps compatibles</td><td>XWayland emula X11 para apps legacy</td></tr>
+            <tr><td>HiDPI / multi-monitor</td><td>Frágil, escalado inconsistente</td><td>Soporte nativo por monitor</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="section-title">El display stack completo</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><span class="code-label">cómo se apila el stack gráfico en Wayland</span><button class="copy-btn">copiar</button></div>
+        <pre><code><span class="tok-out">Hardware GPU
+    ↓
+Kernel DRM/KMS (Direct Rendering Manager / Kernel Mode Setting)
+    ↓
+Mesa / libdrm (drivers de GPU en userspace)
+    ↓
+Wayland Compositor (Hyprland) ← el único que habla con el hardware
+    ↓                ↓
+Apps Wayland    XWayland (emulador X11 para apps legacy)
+    ↓
+libinput (manejo de input: teclado, mouse, touchpad)</span>
+
+<span class="tok-comment"># Verificar que estás en Wayland</span>
+<span class="tok-cmd">echo</span> <span class="tok-var">$XDG_SESSION_TYPE</span>    <span class="tok-out"># wayland</span>
+<span class="tok-cmd">echo</span> <span class="tok-var">$WAYLAND_DISPLAY</span>     <span class="tok-out"># wayland-1</span>
+
+<span class="tok-comment"># Ver info del GPU y driver</span>
+<span class="tok-cmd">glxinfo</span> | <span class="tok-cmd">grep</span> <span class="tok-string">"OpenGL renderer"</span>
+<span class="tok-cmd">vulkaninfo</span> <span class="tok-flag">--summary</span>
+<span class="tok-cmd">cat</span> /proc/driver/nvidia/version  <span class="tok-comment"># si tenés NVIDIA</span>
+
+<span class="tok-comment"># XWayland — apps X11 en Wayland</span>
+<span class="tok-cmd">xwayland</span> <span class="tok-flag">-version</span>
+<span class="tok-comment"># Detectar si una app usa XWayland o Wayland nativo</span>
+<span class="tok-cmd">xlsclients</span>              <span class="tok-comment"># lista apps corriendo en XWayland</span></code></pre>
+      </div>
+
+      <h3 class="section-title">Variables de entorno críticas para Wayland</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><span class="code-label">env vars que necesitás para Wayland</span><button class="copy-btn">copiar</button></div>
+        <pre><code><span class="tok-comment"># Agregar a ~/.zshrc o ~/.bash_profile</span>
+
+<span class="tok-comment"># Forzar apps Qt a usar Wayland nativo</span>
+<span class="tok-cmd">export</span> <span class="tok-var">QT_QPA_PLATFORM</span>=wayland
+<span class="tok-cmd">export</span> <span class="tok-var">QT_WAYLAND_DISABLE_WINDOWDECORATION</span>=1
+
+<span class="tok-comment"># Apps GTK</span>
+<span class="tok-cmd">export</span> <span class="tok-var">GDK_BACKEND</span>=wayland
+
+<span class="tok-comment"># Electron apps (VS Code, Slack, Discord...)</span>
+<span class="tok-cmd">export</span> <span class="tok-var">ELECTRON_OZONE_PLATFORM_HINT</span>=wayland
+
+<span class="tok-comment"># Mozilla Firefox/Thunderbird</span>
+<span class="tok-cmd">export</span> <span class="tok-var">MOZ_ENABLE_WAYLAND</span>=1
+
+<span class="tok-comment"># Java apps (Swing)</span>
+<span class="tok-cmd">export</span> <span class="tok-var">_JAVA_AWT_WM_NONREPARENTING</span>=1
+
+<span class="tok-comment"># Para NVIDIA con Wayland (si tenés GPU NVIDIA)</span>
+<span class="tok-cmd">export</span> <span class="tok-var">LIBVA_DRIVER_NAME</span>=nvidia
+<span class="tok-cmd">export</span> <span class="tok-var">GBM_BACKEND</span>=nvidia-drm
+<span class="tok-cmd">export</span> <span class="tok-var">__GLX_VENDOR_LIBRARY_NAME</span>=nvidia
+<span class="tok-cmd">export</span> <span class="tok-var">WLR_NO_HARDWARE_CURSORS</span>=1</code></pre>
+      </div>
+
+      <div class="quiz" id="q17a">
+        <div class="quiz-title">Quiz — Módulo 17</div>
+        <div class="quiz-q">¿Por qué el screen sharing en Wayland requiere una herramienta especial (xdg-desktop-portal) mientras que en X11 cualquier app puede capturar pantalla directamente?</div>
+        <div class="quiz-opts">
+          <button class="quiz-opt" onclick="answerQuiz('q17a',0,0,'Correcto. En X11, todas las apps comparten el mismo servidor X y pueden leer el buffer de pantalla de otras apps libremente — lo que hace trivial el screen sharing pero también facilita keyloggers y spyware. En Wayland, cada app está aislada y solo el compositor tiene acceso a los buffers de pantalla. xdg-desktop-portal actúa como intermediario con permiso explícito del usuario para capturar pantalla de forma controlada.')">A) En X11 todas las apps comparten el servidor X y pueden leer buffers de otras. Wayland aísla las apps — xdg-desktop-portal es el intermediario con permiso explícito del usuario</button>
+          <button class="quiz-opt" onclick="answerQuiz('q17a',1,0,'Incorrecto. xdg-desktop-portal no existe por razones de rendimiento sino por el modelo de seguridad de Wayland donde las apps están aisladas entre sí.')">B) Porque Wayland comprime el video de la pantalla y necesita un portal para decodificarlo</button>
+          <button class="quiz-opt" onclick="answerQuiz('q17a',2,0,'Incorrecto. xdg-desktop-portal no es un requisito legal sino una consecuencia del modelo de seguridad de Wayland donde las apps no tienen acceso directo a los buffers de pantalla de otras apps.')">C) Porque la ley de privacidad requiere consentimiento explícito para capturar pantalla en sistemas modernos</button>
+        </div>
+        <div class="quiz-feedback"></div>
+        <button class="quiz-reset">reintentar</button>
+      </div>
+
+      <div class="exercise">
+        <div class="exercise-label">Ejercicio práctico</div>
+        <p>Verificá tu sesión Wayland actual: imprimí las variables <code class="inline">$XDG_SESSION_TYPE</code>, <code class="inline">$WAYLAND_DISPLAY</code> y <code class="inline">$XDG_CURRENT_DESKTOP</code>. Luego usá <code class="inline">xlsclients</code> para ver qué apps están corriendo en XWayland. Investigá si alguna de tus apps favoritas tiene soporte nativo Wayland o necesita XWayland.</p>
+      </div>
+    </section>
+
+    <hr class="mod-divider">
+
+    <!-- MOD 18 -->
+    <section class="module" id="mod18">
+      <div class="module-header">
+        <span class="module-number">MOD 18</span>
+        <div>
+          <div class="module-title">Hyprland: instalación y configuración en Bazzite</div>
+          <div class="module-subtitle">Del KDE/GNOME por defecto a tu compositor personal</div>
+        </div>
+      </div>
+      <div class="prose">
+        <p>Hyprland es un compositor Wayland dinámico con tiling automático, animaciones suaves y una configuración declarativa en texto plano. En Bazzite, la instalación requiere un approach específico por el sistema inmutable.</p>
+      </div>
+
+      <div class="callout bazzite">
+        <span class="callout-icon">⬡</span>
+        <div><strong>Bazzite + Hyprland:</strong> Bazzite tiene una variante oficial con Hyprland pre-instalado (<code class="inline">bazzite-deck-hypr</code> o la imagen Hyprland). Si ya tenés Bazzite con KDE, podés instalar Hyprland via <code class="inline">rpm-ostree</code> o usar el método recomendado con <code class="inline">ujust</code>.</div>
+      </div>
+
+      <h3 class="section-title">Instalación en Bazzite</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><span class="code-label">instalar Hyprland en Bazzite</span><button class="copy-btn">copiar</button></div>
+        <pre><code><span class="tok-comment"># Opción 1: usar ujust (la forma recomendada en Bazzite)</span>
+<span class="tok-cmd">ujust</span> setup-hyprland
+
+<span class="tok-comment"># Opción 2: rpm-ostree (si ujust no está disponible)</span>
+<span class="tok-cmd">rpm-ostree</span> install hyprland \
+  hyprpaper \
+  hyprlock \
+  hypridle \
+  xdg-desktop-portal-hyprland \
+  waybar \
+  rofi-wayland \
+  dunst \
+  wl-clipboard \
+  grim \
+  slurp \
+  swappy \
+  brightnessctl \
+  pamixer \
+  foot
+
+<span class="tok-comment"># Reboot para aplicar</span>
+<span class="tok-cmd">systemctl</span> reboot
+
+<span class="tok-comment"># Después del reboot: crear config base</span>
+<span class="tok-cmd">mkdir</span> <span class="tok-flag">-p</span> ~/.config/hypr
+<span class="tok-cmd">cp</span> /usr/share/hypr/hyprland.conf ~/.config/hypr/hyprland.conf
+
+<span class="tok-comment"># Arrancar Hyprland desde tty (sin display manager)</span>
+<span class="tok-cmd">Hyprland</span>
+
+<span class="tok-comment"># O configurar sddm / tuigreet para arrancarlo automáticamente</span>
+<span class="tok-comment"># En Bazzite con tuigreet: seleccionarlo como sesión al login</span></code></pre>
+      </div>
+
+      <h3 class="section-title">Configuración básica de hyprland.conf</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><span class="code-label">~/.config/hypr/hyprland.conf — configuración base</span><button class="copy-btn">copiar</button></div>
+        <pre><code><span class="tok-comment"># ── MONITORS ─────────────────────────────────────────</span>
+<span class="tok-comment"># hyprctl monitors — ver tus monitores disponibles</span>
+monitor=eDP-1,1920x1080@144,0x0,1           <span class="tok-comment"># monitor principal</span>
+monitor=HDMI-A-1,2560x1440@60,1920x0,1     <span class="tok-comment"># segundo monitor a la derecha</span>
+monitor=,preferred,auto,1                   <span class="tok-comment"># cualquier monitor extra: auto</span>
+
+<span class="tok-comment"># ── VARIABLES DE ENTORNO ──────────────────────────────</span>
+env = XCURSOR_SIZE,24
+env = QT_QPA_PLATFORM,wayland
+env = MOZ_ENABLE_WAYLAND,1
+env = ELECTRON_OZONE_PLATFORM_HINT,wayland
+
+<span class="tok-comment"># ── AUTOSTART ─────────────────────────────────────────</span>
+exec-once = waybar                           <span class="tok-comment"># barra de estado</span>
+exec-once = hyprpaper                        <span class="tok-comment"># wallpaper</span>
+exec-once = hypridle                         <span class="tok-comment"># idle/lock</span>
+exec-once = dunst                            <span class="tok-comment"># notificaciones</span>
+exec-once = /usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1
+exec-once = dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP
+
+<span class="tok-comment"># ── APARIENCIA ────────────────────────────────────────</span>
+general {
+    gaps_in = 5
+    gaps_out = 10
+    border_size = 2
+    col.active_border = rgba(5b8fffee) rgba(a78bfaee) 45deg
+    col.inactive_border = rgba(1e2330aa)
+    layout = dwindle
+    allow_tearing = false
+}
+
+decoration {
+    rounding = 10
+    blur {
+        enabled = true
+        size = 6
+        passes = 3
+        new_optimizations = true
+    }
+    drop_shadow = true
+    shadow_range = 20
+    shadow_render_power = 3
+    col.shadow = rgba(000000aa)
+}
+
+animations {
+    enabled = true
+    bezier = smooth, 0.05, 0.9, 0.1, 1.05
+    bezier = linear, 0.0, 0.0, 1.0, 1.0
+    animation = windows, 1, 7, smooth
+    animation = windowsOut, 1, 7, default, popin 80%
+    animation = border, 1, 10, default
+    animation = fade, 1, 7, default
+    animation = workspaces, 1, 6, default
+}
+
+<span class="tok-comment"># ── INPUT ─────────────────────────────────────────────</span>
+input {
+    kb_layout = us               <span class="tok-comment"># o latam para teclado latinoamericano</span>
+    follow_mouse = 1
+    sensitivity = 0
+    touchpad {
+        natural_scroll = true
+        disable_while_typing = true
+        tap-to-click = true
+    }
+}
+
+<span class="tok-comment"># ── LAYOUTS ───────────────────────────────────────────</span>
+dwindle {
+    pseudotile = true
+    preserve_split = true
+}
+
+master {
+    new_is_master = true
+}</code></pre>
+      </div>
+
+      <h3 class="section-title">Keybinds esenciales</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><span class="code-label">keybinds en hyprland.conf</span><button class="copy-btn">copiar</button></div>
+        <pre><code><span class="tok-comment"># $mod = tecla Super (Windows key)</span>
+$mod = SUPER
+$terminal = foot
+$browser = firefox
+$menu = rofi -show drun
+
+<span class="tok-comment"># ── APLICACIONES ──────────────────────────────────────</span>
+bind = $mod, Return, exec, $terminal
+bind = $mod, B, exec, $browser
+bind = $mod, Space, exec, $menu
+bind = $mod SHIFT, E, exec, nautilus
+bind = $mod, L, exec, hyprlock              <span class="tok-comment"># bloquear pantalla</span>
+
+<span class="tok-comment"># ── VENTANAS ──────────────────────────────────────────</span>
+bind = $mod, Q, killactive                  <span class="tok-comment"># cerrar ventana</span>
+bind = $mod SHIFT, Q, exit                  <span class="tok-comment"># salir de Hyprland</span>
+bind = $mod, F, fullscreen                  <span class="tok-comment"># pantalla completa</span>
+bind = $mod SHIFT, F, togglefloating        <span class="tok-comment"># flotante/tiling</span>
+bind = $mod, P, pseudo                      <span class="tok-comment"># pseudotile</span>
+bind = $mod, J, togglesplit                 <span class="tok-comment"># cambiar dirección de split</span>
+
+<span class="tok-comment"># ── MOVIMIENTO DE FOCO ────────────────────────────────</span>
+bind = $mod, left,  movefocus, l
+bind = $mod, right, movefocus, r
+bind = $mod, up,    movefocus, u
+bind = $mod, down,  movefocus, d
+bind = $mod, H, movefocus, l               <span class="tok-comment"># con hjkl también</span>
+bind = $mod, L, movefocus, r
+bind = $mod, K, movefocus, u
+bind = $mod, J, movefocus, d
+
+<span class="tok-comment"># ── WORKSPACES ────────────────────────────────────────</span>
+bind = $mod, 1, workspace, 1
+bind = $mod, 2, workspace, 2
+bind = $mod, 3, workspace, 3
+bind = $mod, 4, workspace, 4
+bind = $mod, 5, workspace, 5
+bind = $mod SHIFT, 1, movetoworkspace, 1
+bind = $mod SHIFT, 2, movetoworkspace, 2
+bind = $mod, mouse_down, workspace, e+1
+bind = $mod, mouse_up, workspace, e-1
+
+<span class="tok-comment"># ── SCREENSHOTS ───────────────────────────────────────</span>
+bind = , Print, exec, grim ~/Pictures/screenshot-$(date +%Y%m%d_%H%M%S).png
+bind = $mod, Print, exec, grim -g "$(slurp)" - | swappy -f -  <span class="tok-comment"># selección</span>
+
+<span class="tok-comment"># ── MEDIA / BRILLO ────────────────────────────────────</span>
+bindel = , XF86AudioRaiseVolume, exec, pamixer -i 5
+bindel = , XF86AudioLowerVolume, exec, pamixer -d 5
+bindl  = , XF86AudioMute,        exec, pamixer -t
+bindel = , XF86MonBrightnessUp,  exec, brightnessctl set +5%
+bindel = , XF86MonBrightnessDown,exec, brightnessctl set 5%-
+
+<span class="tok-comment"># ── RESIZE CON MOUSE ──────────────────────────────────</span>
+bindm = $mod, mouse:272, movewindow
+bindm = $mod, mouse:273, resizewindow</code></pre>
+      </div>
+
+      <div class="quiz" id="q18a">
+        <div class="quiz-title">Quiz — Módulo 18</div>
+        <div class="quiz-q">En la configuración de Hyprland, ¿cuál es la diferencia entre <code>bind</code> y <code>bindel</code>?</div>
+        <div class="quiz-opts">
+          <button class="quiz-opt" onclick="answerQuiz('q18a',0,1,'Incorrecto. bind funciona para cualquier tecla, no solo para teclas de texto.')">A) <code>bind</code> es para teclas de texto y <code>bindel</code> para teclas especiales del teclado</button>
+          <button class="quiz-opt" onclick="answerQuiz('q18a',1,1,'Correcto. bindel (bind + execute + lock + repeat) permite que el comando se repita mientras mantenés la tecla presionada, con lock para que funcione aunque otras teclas estén presionadas. Es ideal para controles de volumen y brillo donde querés que siga cambiando mientras mantenés la tecla.')">B) <code>bindel</code> permite que el comando se repita mientras mantenés la tecla, ideal para volumen y brillo</button>
+          <button class="quiz-opt" onclick="answerQuiz('q18a',2,1,'Incorrecto. Ambos pueden ejecutar cualquier comando de shell. La diferencia es el comportamiento de repetición al mantener presionada la tecla.')">C) <code>bindel</code> solo puede ejecutar comandos de sistema, no scripts personalizados</button>
+        </div>
+        <div class="quiz-feedback"></div>
+        <button class="quiz-reset">reintentar</button>
+      </div>
+
+      <div class="exercise">
+        <div class="exercise-label">Ejercicio práctico</div>
+        <p>Configurá Hyprland con al menos: dos monitores (o uno si solo tenés uno), 5 workspaces, keybinds para terminal, browser y launcher, animaciones habilitadas con bordes degradados. Tomá un screenshot con <code class="inline">grim</code> de tu setup y guardalo. Agregar la config de Hyprland a tus dotfiles del módulo 12.</p>
+      </div>
+    </section>
+
+    <hr class="mod-divider">
+
+    <!-- MOD 19 -->
+    <section class="module" id="mod19">
+      <div class="module-header">
+        <span class="module-number">MOD 19</span>
+        <div>
+          <div class="module-title">Stack completo: Waybar, Rofi, notificaciones</div>
+          <div class="module-subtitle">El ecosistema de apps que completa el entorno</div>
+        </div>
+      </div>
+      <div class="prose">
+        <p>Un entorno Hyprland completo necesita más que el compositor. Este módulo cubre la barra de estado, el launcher de aplicaciones, las notificaciones y las herramientas de soporte para un workflow fluido.</p>
+      </div>
+
+      <h3 class="section-title">Waybar — barra de estado</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">json</span><span class="code-label">~/.config/waybar/config.json</span><button class="copy-btn">copiar</button></div>
+        <pre><code>{
+    "layer": "top",
+    "position": "top",
+    "height": 36,
+    "spacing": 4,
+    "modules-left": [
+        "hyprland/workspaces",
+        "hyprland/window"
+    ],
+    "modules-center": [
+        "clock"
+    ],
+    "modules-right": [
+        "pulseaudio",
+        "network",
+        "cpu",
+        "memory",
+        "temperature",
+        "battery",
+        "tray",
+        "custom/power"
+    ],
+
+    "hyprland/workspaces": {
+        "format": "{icon}",
+        "format-icons": {
+            "1": "󰲠", "2": "󰲢", "3": "󰲤",
+            "4": "󰲦", "5": "󰲨",
+            "active": "󱓻",
+            "default": "󰊠"
+        },
+        "on-click": "activate"
+    },
+
+    "clock": {
+        "tooltip-format": "<big>{:%Y %B}</big>\n<tt><small>{calendar}</small></tt>",
+        "format": "{:%H:%M}",
+        "format-alt": "{:%Y-%m-%d %H:%M}"
+    },
+
+    "cpu": {
+        "format": "󰻠 {usage}%",
+        "tooltip": false,
+        "interval": 2
+    },
+
+    "memory": {
+        "format": "󰍛 {}%",
+        "interval": 5
+    },
+
+    "battery": {
+        "states": { "warning": 30, "critical": 15 },
+        "format": "{icon} {capacity}%",
+        "format-charging": "󰂄 {capacity}%",
+        "format-icons": ["󰁺","󰁻","󰁼","󰁽","󰁾","󰁿","󰂀","󰂁","󰂂","󰁹"]
+    },
+
+    "network": {
+        "format-wifi": "󰤨 {essid} ({signalStrength}%)",
+        "format-ethernet": "󰈀 {ipaddr}",
+        "format-disconnected": "󰤭 Desconectado",
+        "tooltip-format": "{ifname}: {ipaddr}/{cidr}"
+    },
+
+    "pulseaudio": {
+        "format": "{icon} {volume}%",
+        "format-muted": "󰝟",
+        "format-icons": { "default": ["󰕿","󰖀","󰕾"] },
+        "on-click": "pavucontrol"
+    },
+
+    "custom/power": {
+        "format": "⏻",
+        "tooltip": false,
+        "on-click": "rofi -show power-menu -modi power-menu:rofi-power-menu"
+    }
+}</code></pre>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">css</span><span class="code-label">~/.config/waybar/style.css — tema oscuro</span><button class="copy-btn">copiar</button></div>
+        <pre><code>* {
+    font-family: "JetBrains Mono", "Nerd Font";
+    font-size: 13px;
+    border: none;
+    border-radius: 0;
+}
+
+window#waybar {
+    background: rgba(8, 10, 13, 0.92);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    color: #dde1ec;
+}
+
+.modules-left, .modules-center, .modules-right {
+    padding: 0 8px;
+}
+
+#workspaces button {
+    padding: 0 8px;
+    color: #7a8199;
+    background: transparent;
+    border-radius: 6px;
+    margin: 4px 2px;
+    transition: all 0.15s;
+}
+
+#workspaces button.active {
+    color: #5b8fff;
+    background: rgba(91,143,255,0.12);
+}
+
+#workspaces button:hover {
+    color: #dde1ec;
+    background: rgba(255,255,255,0.06);
+}
+
+#clock {
+    color: #dde1ec;
+    font-weight: 600;
+}
+
+#cpu, #memory, #temperature, #battery, #network, #pulseaudio {
+    padding: 0 12px;
+    color: #7a8199;
+    border-radius: 6px;
+}
+
+#battery.warning { color: #f59e0b; }
+#battery.critical { color: #f87171; }
+
+#custom-power {
+    padding: 0 12px;
+    color: #7a8199;
+    font-size: 16px;
+    cursor: pointer;
+}
+#custom-power:hover { color: #f87171; }</code></pre>
+      </div>
+
+      <h3 class="section-title">Rofi — launcher moderno</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><span class="code-label">rofi — configuración y uso</span><button class="copy-btn">copiar</button></div>
+        <pre><code><span class="tok-comment"># ~/.config/rofi/config.rasi</span>
+<span class="tok-out">configuration {
+    modi: "drun,run,window,ssh";
+    show-icons: true;
+    icon-theme: "Papirus-Dark";
+    font: "JetBrains Mono 12";
+    drun-display-format: "{name}";
+    window-format: "{w} · {c} · {t}";
+}
+
+@theme "/home/tuusuario/.config/rofi/theme.rasi"</span>
+
+<span class="tok-comment"># Usos de rofi desde Hyprland (en hyprland.conf)</span>
+bind = $mod, Space, exec, rofi -show drun           <span class="tok-comment"># apps</span>
+bind = $mod, Tab,   exec, rofi -show window         <span class="tok-comment"># cambiar ventana</span>
+bind = ALT,  F2,   exec, rofi -show run             <span class="tok-comment"># run command</span>
+
+<span class="tok-comment"># Script personalizado para rofi (emoji picker, clipboard, etc)</span>
+<span class="tok-cmd">cat</span> > ~/.config/rofi/scripts/emoji.sh <span class="tok-string"><<'EOF'</span>
+#!/usr/bin/env bash
+cat ~/.config/rofi/emojis.txt | rofi -dmenu -p "emoji" | awk '{print $1}' | wl-copy
+<span class="tok-string">EOF</span>
+<span class="tok-cmd">chmod</span> +x ~/.config/rofi/scripts/emoji.sh</code></pre>
+      </div>
+
+      <h3 class="section-title">dunst / swaync — notificaciones</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">ini</span><span class="code-label">~/.config/dunst/dunstrc — configuración de notificaciones</span><button class="copy-btn">copiar</button></div>
+        <pre><code><span class="tok-section">[global]</span>
+    monitor = 0
+    follow = mouse
+    width = 320
+    height = 300
+    origin = top-right
+    offset = 12x12
+    scale = 0
+    notification_limit = 5
+    gap_size = 6
+
+    <span class="tok-comment"># Apariencia</span>
+    frame_width = 1
+    frame_color = "#1e2330"
+    background = "#0f1115"
+    foreground = "#dde1ec"
+    font = JetBrains Mono 11
+    corner_radius = 10
+    icon_position = left
+
+    <span class="tok-comment"># Timeouts en ms</span>
+    timeout = 5000
+    mouse_left_click = close_current
+    mouse_right_click = do_action
+
+<span class="tok-section">[urgency_low]</span>
+    background = "#0f1115"
+    foreground = "#7a8199"
+    timeout = 3000
+
+<span class="tok-section">[urgency_normal]</span>
+    background = "#0f1115"
+    foreground = "#dde1ec"
+    timeout = 5000
+
+<span class="tok-section">[urgency_critical]</span>
+    background = "#1a0a0a"
+    foreground = "#f87171"
+    frame_color = "#f87171"
+    timeout = 0   <span class="tok-comment"># no desaparece solo</span></code></pre>
+      </div>
+
+      <div class="quiz" id="q19a">
+        <div class="quiz-title">Quiz — Módulo 19</div>
+        <div class="quiz-q">¿Qué herramienta necesitás para que las apps como Firefox y Slack puedan compartir pantalla en una sesión Hyprland/Wayland?</div>
+        <div class="quiz-opts">
+          <button class="quiz-opt" onclick="answerQuiz('q19a',0,1,'Incorrecto. xdg-desktop-portal es necesario pero no suficiente solo. Necesitás la implementación específica para Hyprland.')">A) Solo <code>xdg-desktop-portal</code> base es suficiente</button>
+          <button class="quiz-opt" onclick="answerQuiz('q19a',1,1,'Correcto. xdg-desktop-portal-hyprland es la implementación del portal XDG específica para Hyprland. Se encarga de screen sharing (usando pipewire), de los diálogos de apertura de archivos y otras integraciones de escritorio. Sin él, Firefox y otras apps no pueden capturar pantalla en Wayland.')">B) <code>xdg-desktop-portal-hyprland</code> — la implementación del portal específica para Hyprland</button>
+          <button class="quiz-opt" onclick="answerQuiz('q19a',2,1,'Incorrecto. grim es una herramienta de screenshots para Wayland, no un portal de desktop para compartir pantalla de apps.')">C) <code>grim</code> — el tool de screenshots de Wayland</button>
+        </div>
+        <div class="quiz-feedback"></div>
+        <button class="quiz-reset">reintentar</button>
+      </div>
+
+      <div class="exercise">
+        <div class="exercise-label">Ejercicio práctico</div>
+        <p>Configurá Waybar con al menos: workspaces de Hyprland, reloj, CPU, memoria y red. Creá un tema CSS custom con colores que combinen con tu wallpaper. Configurá dunst con notificaciones redondeadas y colores consistentes. Probá que las notificaciones funcionen con <code class="inline">notify-send "Hola" "Esto es una prueba"</code>.</p>
+      </div>
+    </section>
+
+    <hr class="mod-divider">
+
+    <!-- MOD 20 -->
+    <section class="module" id="mod20">
+      <div class="module-header">
+        <span class="module-number">MOD 20</span>
+        <div>
+          <div class="module-title">Ricing avanzado y dotfiles con Git</div>
+          <div class="module-subtitle">El nivel final — un entorno completamente tuyo, versionado y reproducible</div>
+        </div>
+      </div>
+      <div class="prose">
+        <p>"Ricing" es el arte de personalizar tu entorno Linux hasta que sea exactamente como lo querés — estéticamente y en cuanto a workflow. Este módulo integra todo lo aprendido: dotfiles versionados, automatización del setup y técnicas avanzadas de personalización.</p>
+      </div>
+
+      <h3 class="section-title">Hyprpaper y wallpapers</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">ini</span><span class="code-label">~/.config/hypr/hyprpaper.conf</span><button class="copy-btn">copiar</button></div>
+        <pre><code><span class="tok-comment"># Cargar wallpapers (podés cargar varios y asignar por monitor)</span>
+preload = ~/Pictures/wallpapers/dark-mountain.jpg
+preload = ~/Pictures/wallpapers/city-night.jpg
+
+<span class="tok-comment"># Asignar por monitor</span>
+wallpaper = eDP-1,~/Pictures/wallpapers/dark-mountain.jpg
+wallpaper = HDMI-A-1,~/Pictures/wallpapers/city-night.jpg
+
+<span class="tok-comment"># Para cambiar wallpaper dinámicamente</span>
+<span class="tok-comment"># desde hyprland.conf o un script:</span>
+<span class="tok-comment"># hyprctl hyprpaper wallpaper "eDP-1,~/Pictures/nuevo.jpg"</span></code></pre>
+      </div>
+
+      <h3 class="section-title">hyprlock — pantalla de bloqueo</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">ini</span><span class="code-label">~/.config/hypr/hyprlock.conf</span><button class="copy-btn">copiar</button></div>
+        <pre><code><span class="tok-section">general {</span>
+    disable_loading_bar = true
+    hide_cursor = true
+    grace = 5              <span class="tok-comment"># segundos antes de pedir contraseña</span>
+<span class="tok-section">}</span>
+
+<span class="tok-section">background {</span>
+    monitor =
+    path = ~/Pictures/wallpapers/lock.jpg
+    blur_passes = 3
+    blur_size = 7
+    brightness = 0.5
+<span class="tok-section">}</span>
+
+<span class="tok-section">input-field {</span>
+    monitor =
+    size = 300, 50
+    outline_thickness = 2
+    dots_size = 0.3
+    dots_spacing = 0.15
+    outer_color = rgba(5b8fffcc)
+    inner_color = rgba(0f1115cc)
+    font_color = rgb(dde1ec)
+    fade_on_empty = false
+    placeholder_text = <span class="tok-string">&lt;span foreground="##7a8199"&gt;contraseña...&lt;/span&gt;</span>
+    position = 0, -100
+    halign = center
+    valign = center
+<span class="tok-section">}</span>
+
+<span class="tok-section">label {</span>
+    monitor =
+    text = cmd[update:1000] echo "$(date +'%H:%M')"
+    color = rgba(dde1ecee)
+    font_size = 72
+    font_family = Syne Bold
+    position = 0, 200
+    halign = center
+    valign = center
+<span class="tok-section">}</span></code></pre>
+      </div>
+
+      <h3 class="section-title">hypridle — gestión de inactividad</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">ini</span><span class="code-label">~/.config/hypr/hypridle.conf</span><button class="copy-btn">copiar</button></div>
+        <pre><code><span class="tok-section">general {</span>
+    lock_cmd = pidof hyprlock || hyprlock   <span class="tok-comment"># no abrir si ya está abierto</span>
+    before_sleep_cmd = loginctl lock-session
+    after_sleep_cmd = hyprctl dispatch dpms on
+<span class="tok-section">}</span>
+
+<span class="tok-section">listener {</span>
+    timeout = 300          <span class="tok-comment"># 5 minutos → bajar brillo</span>
+    on-timeout = brightnessctl -s set 20%
+    on-resume = brightnessctl -r
+<span class="tok-section">}</span>
+
+<span class="tok-section">listener {</span>
+    timeout = 600          <span class="tok-comment"># 10 minutos → bloquear pantalla</span>
+    on-timeout = loginctl lock-session
+<span class="tok-section">}</span>
+
+<span class="tok-section">listener {</span>
+    timeout = 900          <span class="tok-comment"># 15 minutos → apagar monitores</span>
+    on-timeout = hyprctl dispatch dpms off
+    on-resume = hyprctl dispatch dpms on
+<span class="tok-section">}</span></code></pre>
+      </div>
+
+      <h3 class="section-title">Dotfiles completos — el repositorio final</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><span class="code-label">estructura completa de dotfiles para Hyprland</span><button class="copy-btn">copiar</button></div>
+        <pre><code><span class="tok-out">~/dotfiles/
+├── README.md
+├── install.sh              ← script de instalación automática
+├── Brewfile                ← herramientas CLI con Homebrew/Nix
+│
+├── hypr/                   ← stow → ~/.config/hypr/
+│   └── .config/hypr/
+│       ├── hyprland.conf
+│       ├── hyprpaper.conf
+│       ├── hyprlock.conf
+│       └── hypridle.conf
+│
+├── waybar/                 ← stow → ~/.config/waybar/
+│   └── .config/waybar/
+│       ├── config.json
+│       └── style.css
+│
+├── rofi/                   ← stow → ~/.config/rofi/
+│   └── .config/rofi/
+│       ├── config.rasi
+│       └── theme.rasi
+│
+├── dunst/
+│   └── .config/dunst/dunstrc
+│
+├── foot/                   ← terminal emulator
+│   └── .config/foot/foot.ini
+│
+├── nvim/
+│   └── .config/nvim/init.lua
+│
+├── tmux/
+│   └── .tmux.conf
+│
+├── zsh/
+│   └── .zshrc
+│
+└── git/
+    └── .gitconfig</span>
+
+<span class="tok-comment"># Script de instalación robusto</span>
+<span class="tok-cmd">cat</span> > install.sh <span class="tok-string"><<'EOF'</span>
+#!/usr/bin/env bash
+set -euo pipefail
+
+DOTFILES="$(cd "$(dirname "$0")" && pwd)"
+echo "Instalando dotfiles desde: $DOTFILES"
+
+# Verificar que stow está disponible
+command -v stow &>/dev/null || { echo "Instalá stow primero"; exit 1; }
+
+# Lista de paquetes a instalar
+PACKAGES=(hypr waybar rofi dunst foot nvim tmux zsh git)
+
+for pkg in "${PACKAGES[@]}"; do
+    if [[ -d "$DOTFILES/$pkg" ]]; then
+        echo "  → stow $pkg"
+        stow --dir="$DOTFILES" --target="$HOME" "$pkg"
+    fi
+done
+
+echo "✓ Dotfiles instalados exitosamente"
+echo "  Reiniciá Hyprland para aplicar todos los cambios"
+<span class="tok-string">EOF</span>
+<span class="tok-cmd">chmod</span> +x install.sh</code></pre>
+      </div>
+
+      <h3 class="section-title">Tips de ricing avanzado</h3>
+      <div class="callout tip">
+        <span class="callout-icon">💡</span>
+        <div><strong>Paleta de colores consistente:</strong> El secreto de un buen rice es la consistencia de colores. Elegí un esquema (Catppuccin, Tokyo Night, Gruvbox, Nord) y aplicalo en Hyprland borders, Waybar, Rofi, dunst, el terminal y Neovim. Proyectos como <a href="https://github.com/tinted-theming/base16" style="color:var(--accent)">base16</a> tienen templates para todos estos programas.</div>
+      </div>
+
+      <div class="callout bazzite">
+        <span class="callout-icon">⬡</span>
+        <div><strong>Nerd Fonts en Bazzite:</strong> Para que los íconos de Waybar y Rofi se muestren correctamente necesitás una Nerd Font. En Bazzite: <code class="inline">rpm-ostree install jetbrains-mono-fonts fira-code-fonts</code> o descargalas manualmente a <code class="inline">~/.local/share/fonts/</code> y corré <code class="inline">fc-cache -f</code>.</div>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><span class="code-label">herramientas útiles para el rice</span><button class="copy-btn">copiar</button></div>
+        <pre><code><span class="tok-comment"># Generar paleta de colores desde el wallpaper</span>
+<span class="tok-cmd">pip</span> install pywal
+<span class="tok-cmd">wal</span> <span class="tok-flag">-i</span> ~/Pictures/wallpapers/mi-wallpaper.jpg  <span class="tok-comment"># genera paleta</span>
+<span class="tok-cmd">cat</span> ~/.cache/wal/colors.json                    <span class="tok-comment"># ver colores generados</span>
+
+<span class="tok-comment"># matugen — alternativa moderna a pywal</span>
+<span class="tok-cmd">matugen</span> image ~/Pictures/wallpapers/mi-wallpaper.jpg
+
+<span class="tok-comment"># Ver fuentes instaladas</span>
+<span class="tok-cmd">fc-list</span> | <span class="tok-cmd">grep</span> <span class="tok-flag">-i</span> <span class="tok-string">"jetbrains"</span>
+<span class="tok-cmd">fc-list</span> | <span class="tok-cmd">grep</span> <span class="tok-flag">-i</span> <span class="tok-string">"nerd"</span>
+
+<span class="tok-comment"># Instalar Nerd Fonts manualmente</span>
+<span class="tok-cmd">mkdir</span> <span class="tok-flag">-p</span> ~/.local/share/fonts/NerdFonts
+<span class="tok-cmd">cp</span> *.ttf ~/.local/share/fonts/NerdFonts/
+<span class="tok-cmd">fc-cache</span> <span class="tok-flag">-f</span>
+
+<span class="tok-comment"># wlr-randr — gestionar monitores desde la terminal</span>
+<span class="tok-cmd">wlr-randr</span>              <span class="tok-comment"># ver monitores conectados y configuración</span>
+<span class="tok-cmd">wlr-randr</span> <span class="tok-flag">--output</span> HDMI-A-1 <span class="tok-flag">--on</span>   <span class="tok-comment"># activar monitor</span>
+
+<span class="tok-comment"># hyprctl — CLI para controlar Hyprland en runtime</span>
+<span class="tok-cmd">hyprctl</span> monitors       <span class="tok-comment"># info de monitores</span>
+<span class="tok-cmd">hyprctl</span> clients        <span class="tok-comment"># ventanas abiertas</span>
+<span class="tok-cmd">hyprctl</span> workspaces    <span class="tok-comment"># workspaces</span>
+<span class="tok-cmd">hyprctl</span> reload        <span class="tok-comment"># recargar config sin reiniciar</span>
+<span class="tok-cmd">hyprctl</span> keyword general:gaps_in 10  <span class="tok-comment"># cambiar setting en runtime</span></code></pre>
+      </div>
+
+      <div class="quiz" id="q20a">
+        <div class="quiz-title">Quiz — Módulo 20</div>
+        <div class="quiz-q">Editaste tu <code>hyprland.conf</code> y querés aplicar los cambios sin cerrar sesión. ¿Cuál es el comando correcto?</div>
+        <div class="quiz-opts">
+          <button class="quiz-opt" onclick="answerQuiz('q20a',0,2,'Incorrecto. Eso reiniciaría toda tu sesión Hyprland y cerraría todas las ventanas abiertas.')">A) <code>pkill Hyprland && Hyprland</code></button>
+          <button class="quiz-opt" onclick="answerQuiz('q20a',1,2,'Incorrecto. systemctl restart no funciona para Hyprland que corre en sesión de usuario, y además cerraría la sesión.')">B) <code>systemctl --user restart hyprland</code></button>
+          <button class="quiz-opt" onclick="answerQuiz('q20a',2,2,'Correcto. hyprctl reload es el comando específico de Hyprland para recargar la configuración en caliente — sin cerrar ventanas ni reiniciar la sesión. Los cambios de monitors, keybinds, gaps, bordes y animaciones se aplican inmediatamente.')">C) <code>hyprctl reload</code></button>
+        </div>
+        <div class="quiz-feedback"></div>
+        <button class="quiz-reset">reintentar</button>
+      </div>
+
+      <div class="quiz" id="q20b">
+        <div class="quiz-title">Quiz final del curso</div>
+        <div class="quiz-q">Completaste el curso. En Bazzite con Hyprland, algo falla después de una actualización del sistema. ¿Cuál es tu primera acción?</div>
+        <div class="quiz-opts">
+          <button class="quiz-opt" onclick="answerQuiz('q20b',0,0,'Correcto. Esta es exactamente la ventaja del sistema inmutable de Bazzite. rpm-ostree rollback vuelve al deployment anterior — el estado exacto del sistema antes de la actualización. Podés arrancar, diagnosticar con journalctl, y reportar el bug a los mantenedores. Nada se pierde permanentemente.')">A) <code>rpm-ostree rollback</code> para volver al deployment anterior y diagnosticar con calma</button>
+          <button class="quiz-opt" onclick="answerQuiz('q20b',1,0,'Incorrecto. Reinstalar el sistema es la opción nuclear y totalmente innecesaria. Bazzite tiene rollback atómico precisamente para estos casos.')">B) Reinstalar Bazzite desde cero</button>
+          <button class="quiz-opt" onclick="answerQuiz('q20b',2,0,'Incorrecto. SELinux en modo Permissive reduce la seguridad del sistema. Además, los problemas post-actualización raramente tienen que ver con SELinux.')">C) Poner SELinux en Permissive con <code>setenforce 0</code> para aislar el problema</button>
+        </div>
+        <div class="quiz-feedback"></div>
+        <button class="quiz-reset">reintentar</button>
+      </div>
+
+      <div class="exercise">
+        <div class="exercise-label">Ejercicio final del curso</div>
+        <p>Integrá todo: (1) Asegurate de que tu repo de dotfiles tiene <strong>toda</strong> la configuración de tu entorno Hyprland — hyprland.conf, waybar, rofi, dunst, hyprlock, hypridle, zsh, nvim, tmux, git. (2) Escribí el <code class="inline">install.sh</code> final con stow. (3) Simulá una instalación nueva clonando el repo en un directorio temporal y corriendo el script. (4) Documentá en el README los pre-requisitos y el proceso de instalación. (5) Tomá un screenshot de tu setup completo.</p>
+      </div>
+
+      <div class="callout tip" style="margin-top:2rem">
+        <span class="callout-icon">🎉</span>
+        <div>
+          <strong>¡Completaste el curso!</strong> Pasaste de cero a tener un entorno Linux completamente custom, versionado y reproducible. Dominás la terminal, Bash scripting, Docker, systemd, seguridad, performance profiling y Hyprland. Los conocimientos de este curso son la base para cualquier carrera en DevOps, SRE, desarrollo backend o simplemente para ser un developer con un setup que otros envidian.
+        </div>
+      </div>
+    </section>
+
+    <div class="lesson-nav">
+      <a href="fase4.html">
+        <div class="nav-dir">← fase anterior</div>
+        <div class="nav-title">Fase 4: Administración avanzada</div>
+      </a>
+      <a href="index.html" class="next">
+        <div class="nav-dir">← volver al inicio</div>
+        <div class="nav-title">Ver todas las fases</div>
+      </a>
+    </div>
+  </main>
+</div>
+<script src="assets/course.js"></script>
+<script>
+function answerQuiz(id,chosen,correct,explanation){
+  const quiz=document.getElementById(id);
+  const opts=quiz.querySelectorAll('.quiz-opt');
+  const feedback=quiz.querySelector('.quiz-feedback');
+  opts.forEach(o=>o.disabled=true);
+  opts[chosen].classList.add(chosen===correct?'correct':'wrong');
+  if(chosen!==correct)opts[correct].classList.add('correct');
+  feedback.className='quiz-feedback show '+(chosen===correct?'ok':'fail');
+  feedback.textContent=(chosen===correct?'✓ Correcto. ':'✗ Incorrecto. ')+explanation;
+  document.querySelectorAll('.quiz-reset').forEach(btn=>{
+    btn.onclick=()=>{
+      const q=btn.closest('.quiz');
+      q.querySelectorAll('.quiz-opt').forEach(o=>{o.disabled=false;o.classList.remove('correct','wrong');});
+      q.querySelector('.quiz-feedback').className='quiz-feedback';
+    };
+  });
+  let cnt=0;
+  document.querySelectorAll('.quiz').forEach(q=>{if(q.querySelector('.quiz-opt[disabled]'))cnt++;});
+  const total=document.querySelectorAll('.quiz').length;
+  const bar=document.querySelector('.progress-fill');
+  if(bar)bar.style.width=Math.round((cnt/total)*100)+'%';
+  const label=document.querySelector('.sidebar .progress-bar + div');
+  if(label)label.textContent=cnt+' / '+total+' quizzes';
+}
+</script>
+</body>
+</html>

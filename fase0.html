@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fase 0 — Antes de empezar · Linux Curso</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,700;1,400&family=Syne:wght@400;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<nav class="topnav">
+  <a href="index.html" class="topnav-logo">linux<span>.curso</span></a>
+  <div class="topnav-links">
+    <a href="fase0.html" class="active">Fase 0</a>
+    <a href="fase1.html">Fase 1</a>
+    <a href="fase2.html">Fase 2</a>
+    <a href="fase3.html">Fase 3</a>
+    <a href="fase4.html">Fase 4</a>
+    <a href="fase5.html">Fase 5</a>
+  </div>
+  <a href="index.html" class="topnav-home">← Inicio</a>
+</nav>
+
+<div class="page-wrap">
+  <aside class="sidebar">
+    <div class="sidebar-section">Fase 0</div>
+    <a href="#mod0a" class="active"><span class="mod-num">0A</span>¿Qué es Linux?</a>
+    <a href="#mod0b"><span class="mod-num">0B</span>sudo y root</a>
+    <a href="#mod0c"><span class="mod-num">0C</span>Editar y pedir ayuda</a>
+    <a href="#mod0d"><span class="mod-num">0D</span>tar, usuarios y errores</a>
+    <div class="sidebar-section">Progreso</div>
+    <div style="padding:0 1rem 1rem">
+      <div class="progress-bar"><div class="progress-fill" style="width:0%"></div></div>
+      <div style="font-size:11px;color:var(--muted);font-family:var(--mono)">0 / 8 quizzes</div>
+    </div>
+  </aside>
+
+  <main class="content">
+
+    <div class="phase-hero">
+      <div class="phase-tag">● Fase 0 · Semana 0</div>
+      <h1 class="phase-title">Antes de<br><span>empezar</span></h1>
+      <p class="phase-desc">Todo lo que ningún curso te explica pero todos asumen que ya sabés. ¿Qué es exactamente Linux? ¿Por qué algunos comandos necesitan <code style="background:rgba(255,255,255,0.07);padding:2px 6px;border-radius:4px;font-family:var(--mono)">sudo</code>? ¿Cómo editás un archivo si no sabés Vim? ¿Qué hacés cuando algo falla y no entendés el error? Esta fase existe para que no te bloquees en las primeras horas.</p>
+      <div class="phase-meta">
+        <div class="phase-meta-item">📅 <strong>1 semana</strong> estimada</div>
+        <div class="phase-meta-item">📦 <strong>4 módulos</strong></div>
+        <div class="phase-meta-item">🧪 <strong>8 quizzes</strong></div>
+        <div class="phase-meta-item">🚀 <strong>Cero conocimiento previo</strong></div>
+      </div>
+    </div>
+
+    <!-- ───── MÓDULO 0A ───── -->
+    <section class="module" id="mod0a">
+      <div class="module-header">
+        <span class="module-number">MOD 0A</span>
+        <div>
+          <div class="module-title">¿Qué es Linux?</div>
+          <div class="module-subtitle">El kernel, las distribuciones y dónde encaja Bazzite</div>
+        </div>
+      </div>
+
+      <div class="prose">
+        <p>Cuando alguien dice "instalé Linux", en realidad instaló una <em>distribución Linux</em>. Linux en sí es solo el <em>kernel</em> — el núcleo del sistema operativo, el software que habla directamente con el hardware de la computadora. Por sí solo no podés usarlo.</p>
+        <p>Lo que usás todos los días — la terminal, los comandos, el escritorio, el gestor de paquetes — es una capa construida encima del kernel. A esa capa completa se le llama distribución, o "distro".</p>
+      </div>
+
+      <h3 class="section-title">Las capas de un sistema Linux</h3>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Capa</th><th>Qué es</th><th>Ejemplos</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Hardware</strong></td><td>Tu CPU, RAM, disco, GPU física</td><td>Intel i7, NVMe SSD, RTX 4070</td></tr>
+            <tr><td><strong>Kernel Linux</strong></td><td>Habla con el hardware. Gestiona memoria, procesos, dispositivos</td><td>Linux 6.x (el mismo en todas las distros)</td></tr>
+            <tr><td><strong>GNU tools</strong></td><td>Los comandos básicos: ls, cp, bash, gcc...</td><td>GNU Coreutils, bash, glibc</td></tr>
+            <tr><td><strong>Gestor de paquetes</strong></td><td>Instala y actualiza software</td><td>apt (Debian), dnf (Fedora), rpm-ostree (Bazzite)</td></tr>
+            <tr><td><strong>Entorno de escritorio</strong></td><td>La interfaz gráfica (opcional)</td><td>KDE Plasma, GNOME, Hyprland</td></tr>
+            <tr><td><strong>Distribución</strong></td><td>Todo lo anterior empaquetado y configurado</td><td>Bazzite, Ubuntu, Arch Linux</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="section-title">El árbol de distribuciones</h3>
+      <div class="prose">
+        <p>No todas las distros son iguales. Existen "familias" donde unas se basan en otras. Esto importa porque el gestor de paquetes, los comandos de administración y cómo se estructuran los archivos de configuración son distintos entre familias.</p>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><span class="code-label">árbol simplificado de distribuciones</span><button class="copy-btn">copiar</button></div>
+        <pre><code><span class="tok-out">Red Hat Linux
+└── Fedora (comunidad, bleeding edge)
+    └── Fedora Atomic (sistema inmutable)
+        └── Bazzite  ← lo que usás en este curso
+            (optimizado para gaming y desarrollo)
+
+Debian
+└── Ubuntu (la más popular para principiantes)
+    ├── Linux Mint
+    └── Pop!_OS
+
+Arch Linux (rolling release, manual)
+├── Manjaro
+└── EndeavourOS</span>
+
+<span class="tok-comment"># Detectar en qué distro estás</span>
+<span class="tok-cmd">cat</span> /etc/os-release
+<span class="tok-out">NAME="Bazzite"
+ID=bazzite
+ID_LIKE="rhel centos fedora"
+VERSION_ID="40"</span>
+
+<span class="tok-comment"># Ver la versión del kernel Linux</span>
+<span class="tok-cmd">uname</span> <span class="tok-flag">-r</span>
+<span class="tok-out">6.9.12-200.bazzite.fc40.x86_64</span>
+
+<span class="tok-comment"># Info completa del sistema</span>
+<span class="tok-cmd">uname</span> <span class="tok-flag">-a</span>
+<span class="tok-out">Linux hostname 6.9.12-200.bazzite.fc40.x86_64 #1 SMP x86_64 GNU/Linux</span></code></pre>
+      </div>
+
+      <div class="callout bazzite">
+        <span class="callout-icon">⬡</span>
+        <div><strong>¿Por qué Bazzite?</strong> Bazzite está basado en Fedora Atomic, lo que significa que el sistema operativo base es <em>inmutable</em> — no podés romperlo accidentalmente. Si algo falla después de una actualización, podés hacer rollback con un comando. Es la distro ideal para aprender Linux sin el miedo constante a arruinar el sistema.</div>
+      </div>
+
+      <h3 class="section-title">Por qué Linux para developers</h3>
+      <div class="prose">
+        <p>No es solo una preferencia estética. Hay razones técnicas concretas:</p>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Razón</th><th>Detalle</th></tr></thead>
+          <tbody>
+            <tr><td>Los servidores corren Linux</td><td>+90% de los servidores web son Linux. Tu código de producción corre en Linux. Desarrollar en Linux elimina la brecha entre dev y prod.</td></tr>
+            <tr><td>Docker es Linux nativo</td><td>En Mac/Windows, Docker corre dentro de una VM Linux. En Linux, corre directo. Más rápido, menos problemas de permisos.</td></tr>
+            <tr><td>Control total</td><td>Podés modificar absolutamente cualquier parte del sistema. No hay cajas negras.</td></tr>
+            <tr><td>Herramientas de desarrollo</td><td>La mayoría de herramientas profesionales (compiladores, debuggers, profilers) están pensadas primero para Linux.</td></tr>
+            <tr><td>Gratuito y open source</td><td>Sin licencias. Podés estudiar el código de cualquier componente del sistema.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="section-title">Cómo abrir la terminal</h3>
+      <div class="prose">
+        <p>La terminal es el programa que te da acceso a la <em>shell</em> — el intérprete de comandos. En Bazzite con KDE Plasma, tenés varias formas de abrirla:</p>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><span class="code-label">formas de abrir la terminal en Bazzite/KDE</span><button class="copy-btn">copiar</button></div>
+        <pre><code><span class="tok-comment"># Opción 1: Atajo de teclado (el más rápido)</span>
+<span class="tok-out">Ctrl + Alt + T       → abre Konsole (terminal por defecto de KDE)</span>
+
+<span class="tok-comment"># Opción 2: Menú de aplicaciones</span>
+<span class="tok-out">Tecla Super (Windows) → buscar "Konsole" o "Terminal"</span>
+
+<span class="tok-comment"># Opción 3: Click derecho en el escritorio</span>
+<span class="tok-out">"Abrir terminal aquí" en algunos setups</span>
+
+<span class="tok-comment"># Distinción importante:</span>
+<span class="tok-comment"># Terminal emulator = el programa con la ventana (Konsole, Alacritty, kitty)</span>
+<span class="tok-comment"># Shell = el intérprete de comandos que corre DENTRO de la terminal (bash, zsh, fish)</span>
+
+<span class="tok-comment"># Ver qué shell estás usando</span>
+<span class="tok-cmd">echo</span> <span class="tok-var">$SHELL</span>
+<span class="tok-out">/bin/bash</span>
+
+<span class="tok-comment"># Ver qué terminal emulator tenés</span>
+<span class="tok-cmd">echo</span> <span class="tok-var">$TERM</span>
+<span class="tok-out">xterm-256color</span></code></pre>
+      </div>
+
+      <div class="quiz" id="q0a1">
+        <div class="quiz-title">Quiz — Módulo 0A</div>
+        <div class="quiz-q">¿Qué es exactamente el "kernel Linux"?</div>
+        <div class="quiz-opts">
+          <button class="quiz-opt" onclick="answerQuiz('q0a1',0,1,'Incorrecto. El kernel solo no es un sistema operativo completo. Para tener un SO usable necesitás el kernel más herramientas GNU, un gestor de paquetes, y opcionalmente un entorno de escritorio. A eso se le llama distribución.')">A) El sistema operativo completo que instalás en tu computadora</button>
+          <button class="quiz-opt" onclick="answerQuiz('q0a1',1,1,'Correcto. El kernel es la capa de software más cercana al hardware. Gestiona la CPU, la memoria RAM, los dispositivos de entrada/salida y permite que múltiples procesos corran al mismo tiempo. Las distribuciones empaquetan el kernel Linux junto con herramientas GNU, un gestor de paquetes y otras utilidades para hacer algo usable.')">B) El núcleo del sistema: el software que gestiona el hardware directamente (CPU, RAM, dispositivos)</button>
+          <button class="quiz-opt" onclick="answerQuiz('q0a1',2,1,'Incorrecto. El kernel no es el gestor de paquetes. Cada distro tiene su propio gestor de paquetes (apt, dnf, rpm-ostree) que corre en userspace, no es parte del kernel.')">C) El gestor de paquetes que instala programas</button>
+        </div>
+        <div class="quiz-feedback"></div>
+        <button class="quiz-reset">reintentar</button>
+      </div>
+
+      <div class="quiz" id="q0a2">
+        <div class="quiz-title">Quiz — Módulo 0A</div>
+        <div class="quiz-q">¿Por qué un tutorial de Ubuntu puede no funcionar exactamente igual en Bazzite?</div>
+        <div class="quiz-opts">
+          <button class="quiz-opt" onclick="answerQuiz('q0a2',0,0,'Correcto. Bazzite/Fedora usa dnf y rpm-ostree (familia Red Hat), mientras Ubuntu usa apt (familia Debian). Los nombres de paquetes también difieren: lo que en Ubuntu es \"python3-pip\" en Fedora puede ser \"python3-pip\" o estar en un paquete distinto. La lógica es la misma pero los comandos concretos son distintos.')">A) Porque pertenecen a familias distintas: Bazzite/Fedora usa rpm-ostree/dnf y Ubuntu usa apt, con nombres de paquetes diferentes</button>
+          <button class="quiz-opt" onclick="answerQuiz('q0a2',1,0,'Incorrecto. Todas las distribuciones Linux usan el mismo kernel Linux (con versiones distintas, pero el mismo proyecto). Las diferencias están en las capas por encima del kernel.')">B) Porque Bazzite usa un kernel diferente al de Ubuntu</button>
+          <button class="quiz-opt" onclick="answerQuiz('q0a2',2,0,'Incorrecto. Los comandos básicos de Unix (ls, cd, cp, rm, grep...) son parte de GNU Coreutils y funcionan igual en todas las distros. Las diferencias están principalmente en el gestor de paquetes y algunos comandos de administración del sistema.')">C) Porque los comandos básicos como ls y cd son distintos en cada distro</button>
+        </div>
+        <div class="quiz-feedback"></div>
+        <button class="quiz-reset">reintentar</button>
+      </div>
+
+      <div class="exercise">
+        <div class="exercise-label">Ejercicio práctico</div>
+        <p>Abrí la terminal con <code class="inline">Ctrl+Alt+T</code> y ejecutá <code class="inline">cat /etc/os-release</code>. Identificá la versión de Bazzite y el ID base. Luego ejecutá <code class="inline">uname -r</code> y anotá la versión del kernel. Buscá en Google esa versión del kernel y fijate qué novedades trajo.</p>
+      </div>
+    </section>
+
+    <hr class="mod-divider">
+
+    <!-- ───── MÓDULO 0B ───── -->
+    <section class="module" id="mod0b">
+      <div class="module-header">
+        <span class="module-number">MOD 0B</span>
+        <div>
+          <div class="module-title">sudo y root — el sistema de privilegios</div>
+          <div class="module-subtitle">Por qué algunos comandos necesitan sudo y cómo usarlo bien</div>
+        </div>
+      </div>
+
+      <div class="prose">
+        <p>Este es el concepto que más confunde a los principiantes. La contraseña que no aparece, los "Permission denied", el <code class="inline">sudo</code> que hay que poner delante de algunos comandos — todo tiene una explicación lógica.</p>
+      </div>
+
+      <h3 class="section-title">El modelo de usuarios de Unix</h3>
+      <div class="prose">
+        <p>En Linux, cada archivo, proceso y recurso del sistema pertenece a un <em>usuario</em>. Existen dos tipos de usuarios que necesitás entender desde el principio:</p>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Usuario</th><th>UID</th><th>Qué puede hacer</th><th>Cuándo usarlo</th></tr></thead>
+          <tbody>
+            <tr><td><strong>root</strong></td><td>0</td><td>Absolutamente todo. Sin restricciones. Puede borrar el sistema entero.</td><td>Casi nunca directamente. Usás sudo para tareas específicas.</td></tr>
+            <tr><td><strong>Tu usuario</strong></td><td>1000+</td><td>Todo dentro de tu home. Leer la mayoría de archivos del sistema. No puede modificar el sistema base.</td><td>Todo el tiempo, es tu usuario de trabajo.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout info">
+        <span class="callout-icon">ℹ</span>
+        <div><strong>¿Por qué no trabajar siempre como root?</strong> Porque un error tipográfico puede destruir el sistema. Si corrés <code class="inline">rm -rf /etc/importante</code> como root no hay vuelta atrás. Como usuario normal, ese comando simplemente te da "Permission denied". El principio es: mínimo privilegio necesario para cada tarea.</div>
+      </div>
+
+      <h3 class="section-title">sudo — ejecutar UN comando como root</h3>
+      <div class="prose">
+        <p><code class="inline">sudo</code> significa "superuser do" — "hacé esto como superusuario". No te convierte en root; ejecuta ese único comando con permisos de root y volvés a ser tu usuario normal.</p>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><span class="code-label">sudo en la práctica</span><button class="copy-btn">copiar</button></div>
+        <pre><code><span class="tok-comment"># Sin sudo — como tu usuario normal</span>
+<span class="tok-cmd">cat</span> /etc/passwd        <span class="tok-out"># OK — podés leer, es un archivo público</span>
+<span class="tok-cmd">cat</span> /etc/shadow        <span class="tok-out">cat: /etc/shadow: Permission denied  ← solo root puede leer esto</span>
+
+<span class="tok-comment"># Con sudo — ese comando específico corre como root</span>
+<span class="tok-cmd">sudo</span> <span class="tok-cmd">cat</span> /etc/shadow   <span class="tok-out">[sudo] password for antonio:   ← tipeas tu contraseña aquí</span>
+                        <span class="tok-out">root:!locked:::::::</span>
+                        <span class="tok-out">...   ← ahora sí te muestra el contenido</span>
+
+<span class="tok-comment"># Ver qué comandos podés ejecutar con sudo</span>
+<span class="tok-cmd">sudo</span> <span class="tok-flag">-l</span>
+<span class="tok-out">User antonio may run the following commands on hostname:</span>
+<span class="tok-out">    (ALL : ALL) ALL</span>
+<span class="tok-comment"># "(ALL : ALL) ALL" significa que podés hacer sudo de cualquier cosa</span>
+
+<span class="tok-comment"># Patrones de uso común</span>
+<span class="tok-cmd">sudo</span> <span class="tok-cmd">rpm-ostree</span> install htop       <span class="tok-comment"># instalar software del sistema</span>
+<span class="tok-cmd">sudo</span> <span class="tok-cmd">systemctl</span> restart nginx       <span class="tok-comment"># gestionar servicios</span>
+<span class="tok-cmd">sudo</span> <span class="tok-cmd">mkdir</span> /opt/mi-app              <span class="tok-comment"># crear directorio en zona del sistema</span>
+<span class="tok-cmd">sudo</span> <span class="tok-cmd">nano</span> /etc/hosts                <span class="tok-comment"># editar archivo de configuración del sistema</span>
+
+<span class="tok-comment"># La contraseña se cachea por ~5 minutos</span>
+<span class="tok-comment"># No tenés que tipearla en cada sudo consecutivo</span>
+<span class="tok-cmd">sudo</span> <span class="tok-cmd">apt</span> update       <span class="tok-comment"># pide contraseña</span>
+<span class="tok-cmd">sudo</span> <span class="tok-cmd">apt</span> upgrade      <span class="tok-comment"># NO pide contraseña (mismo terminal, menos de 5 min)</span></code></pre>
+      </div>
+
+      <div class="callout warn">
+        <span class="callout-icon">⚠</span>
+        <div><strong>La contraseña no aparece — es intencional.</strong> Cuando sudo te pide la contraseña y tipeas, no ves ningún carácter en pantalla: ni asteriscos, ni puntos, nada. Esto es una medida de seguridad para que nadie pueda ver ni siquiera cuántos caracteres tiene tu contraseña. Tipea normalmente y presioná Enter.</div>
+      </div>
+
+      <h3 class="section-title">Lo que NO debés hacer</h3>
+
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><span class="code-label">prácticas peligrosas a evitar</span><button class="copy-btn">copiar</button></div>
+        <pre><code><span class="tok-comment"># ❌ MAL: Convertirse en root de forma permanente</span>
+<span class="tok-cmd">sudo</span> su             <span class="tok-comment"># abre un shell como root — cada comando siguiente es root</span>
+<span class="tok-cmd">sudo</span> bash           <span class="tok-comment"># igual que sudo su — muy peligroso</span>
+<span class="tok-comment"># Si hacés esto y olvidás que sos root, un rm -rf con typo puede destruir el sistema</span>
+
+<span class="tok-comment"># ❌ MAL: Ejecutar cosas de internet directamente con sudo sin leerlas</span>
+<span class="tok-cmd">curl</span> algún-script.sh | <span class="tok-cmd">sudo</span> bash   <span class="tok-comment"># nunca hagas esto sin revisar el contenido antes</span>
+
+<span class="tok-comment"># ❌ MAL: Usar sudo para todo por defecto</span>
+<span class="tok-cmd">sudo</span> <span class="tok-cmd">ls</span> ~           <span class="tok-comment"># no tiene sentido, ~ es tu home, no necesitás root</span>
+<span class="tok-cmd">sudo</span> <span class="tok-cmd">cd</span> /tmp        <span class="tok-comment"># cd es un builtin del shell, sudo no aplica</span>
+
+<span class="tok-comment"># ✅ BIEN: sudo solo para lo que realmente requiere privilegios de sistema</span>
+<span class="tok-cmd">sudo</span> <span class="tok-cmd">nano</span> /etc/ssh/sshd_config    <span class="tok-comment"># editar config del sistema — necesita root</span>
+<span class="tok-cmd">sudo</span> <span class="tok-cmd">chmod</span> 755 /usr/local/bin/mi-script  <span class="tok-comment"># modificar en /usr — necesita root</span>
+<span class="tok-cmd">nano</span> ~/mis-notas.txt               <span class="tok-comment"># editar en tu home — NO necesita sudo</span></code></pre>
+      </div>
+
+      <h3 class="section-title">El archivo sudoers — quién puede usar sudo</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><span class="code-label">verificar y entender sudoers</span><button class="copy-btn">copiar</button></div>
+        <pre><code><span class="tok-comment"># El grupo "wheel" en Fedora/Bazzite = los usuarios que pueden usar sudo</span>
+<span class="tok-comment"># (en Ubuntu se llama "sudo")</span>
+<span class="tok-cmd">groups</span>
+<span class="tok-out">antonio wheel users audio video</span>
+<span class="tok-comment"># Si "wheel" aparece en tu lista, podés usar sudo</span>
+
+<span class="tok-comment"># Ver el archivo sudoers (SIEMPRE con visudo, nunca con nano directamente)</span>
+<span class="tok-cmd">sudo</span> visudo
+<span class="tok-comment"># visudo verifica la sintaxis antes de guardar — un error de sintaxis en sudoers</span>
+<span class="tok-comment"># puede dejarte sin acceso sudo en toda la sesión</span>
+
+<span class="tok-comment"># Línea típica en sudoers:</span>
+<span class="tok-out">%wheel  ALL=(ALL:ALL) ALL</span>
+<span class="tok-comment"># %wheel = el grupo wheel</span>
+<span class="tok-comment"># ALL = desde cualquier terminal</span>
+<span class="tok-comment"># (ALL:ALL) = puede ser cualquier usuario:grupo</span>
+<span class="tok-comment"># ALL = puede ejecutar cualquier comando</span></code></pre>
+      </div>
+
+      <div class="quiz" id="q0b1">
+        <div class="quiz-title">Quiz — Módulo 0B</div>
+        <div class="quiz-q">Tipeas tu contraseña cuando sudo la pide, pero no ves nada en pantalla. ¿Qué está pasando?</div>
+        <div class="quiz-opts">
+          <button class="quiz-opt" onclick="answerQuiz('q0b1',0,2,'Incorrecto. La terminal no está rota. Este comportamiento es completamente intencional en todos los sistemas Unix y Linux.')">A) La terminal está rota, necesitás reiniciarla</button>
+          <button class="quiz-opt" onclick="answerQuiz('q0b1',1,2,'Incorrecto. Los asteriscos o puntos también revelarían la longitud de la contraseña, lo que es información útil para un atacante. Por eso Linux no muestra absolutamente nada.')">B) Debería mostrar asteriscos, algo está mal en la configuración de sudo</button>
+          <button class="quiz-opt" onclick="answerQuiz('q0b1',2,2,'Correcto. Es una medida de seguridad deliberada llamada "silent mode". No mostrar nada impide que alguien que te mire por encima del hombro sepa siquiera cuántos caracteres tiene tu contraseña. Simplemente tipea normal y presioná Enter — está funcionando.')">C) Es intencional: Linux no muestra ningún carácter para no revelar la longitud de la contraseña</button>
+        </div>
+        <div class="quiz-feedback"></div>
+        <button class="quiz-reset">reintentar</button>
+      </div>
+
+      <div class="quiz" id="q0b2">
+        <div class="quiz-title">Quiz — Módulo 0B</div>
+        <div class="quiz-q">¿Cuál es el problema de trabajar con <code>sudo bash</code> o <code>sudo su</code> en vez de usar sudo comando por comando?</div>
+        <div class="quiz-opts">
+          <button class="quiz-opt" onclick="answerQuiz('q0b2',0,0,'Correcto. sudo su o sudo bash te convierte en root de forma permanente para esa sesión. Todos los comandos que ejecutés después serán como root, incluso si olvidaste que lo sos. Un rm -rf con un typo, una variable mal expandida, cualquier error se convierte en potencialmente destructivo. El principio de mínimo privilegio dice: sé root solo para el comando específico que lo necesita, no para toda la sesión.')">A) Te convierte en root permanentemente en esa sesión — cualquier error posterior (typos, variables mal expandidas) puede destruir el sistema</button>
+          <button class="quiz-opt" onclick="answerQuiz('q0b2',1,0,'Incorrecto. sudo su sí funciona en Fedora/Bazzite. El problema no es técnico sino de seguridad y buenas prácticas.')">B) No funciona en Fedora/Bazzite, solo en Ubuntu</button>
+          <button class="quiz-opt" onclick="answerQuiz('q0b2',2,0,'Incorrecto. sudo bash no es más lento que sudo por comando. La diferencia es de seguridad, no de rendimiento.')">C) Es más lento que usar sudo por cada comando</button>
+        </div>
+        <div class="quiz-feedback"></div>
+        <button class="quiz-reset">reintentar</button>
+      </div>
+
+      <div class="exercise">
+        <div class="exercise-label">Ejercicio práctico</div>
+        <p>Ejecutá <code class="inline">groups</code> y verificá que "wheel" aparece en tu lista. Luego ejecutá <code class="inline">sudo -l</code> y leé qué comandos podés ejecutar con sudo. Intentá leer <code class="inline">cat /etc/shadow</code> sin sudo (debería fallar) y luego con sudo. Finalmente, ejecutá <code class="inline">sudo -v</code> para renovar el timestamp de sudo, y luego <code class="inline">sudo -k</code> para invalidarlo manualmente. ¿Qué pasó?</p>
+      </div>
+    </section>
+
+    <hr class="mod-divider">
+
+    <!-- ───── MÓDULO 0C ───── -->
+    <section class="module" id="mod0c">
+      <div class="module-header">
+        <span class="module-number">MOD 0C</span>
+        <div>
+          <div class="module-title">Editar archivos y encontrar ayuda</div>
+          <div class="module-subtitle">nano, man pages y cómo leer un error cuando algo falla</div>
+        </div>
+      </div>
+
+      <div class="prose">
+        <p>En las primeras semanas vas a necesitar editar archivos de configuración antes de aprender Vim o Neovim. <code class="inline">nano</code> es el editor simple que viene instalado en prácticamente todas las distros y que podés usar desde el día uno. Y cuando algo falle — y va a fallar — necesitás saber cómo buscar ayuda dentro del propio sistema.</p>
+      </div>
+
+      <h3 class="section-title">nano — el editor para los primeros días</h3>
+
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><span class="code-label">nano — abrir, editar, guardar, salir</span><button class="copy-btn">copiar</button></div>
+        <pre><code><span class="tok-comment"># Abrir un archivo (si no existe, lo crea al guardar)</span>
+<span class="tok-cmd">nano</span> mi-archivo.txt
+<span class="tok-cmd">nano</span> ~/.bashrc
+<span class="tok-cmd">sudo</span> <span class="tok-cmd">nano</span> /etc/hosts   <span class="tok-comment"># con sudo para archivos del sistema</span>
+
+<span class="tok-comment"># Una vez dentro de nano — los atajos están en la barra inferior</span>
+<span class="tok-comment"># El símbolo ^ significa Ctrl</span>
+<span class="tok-out">^O  (Ctrl+O)  → Guardar (Write Out). Pregunta el nombre, Enter para confirmar.
+^X  (Ctrl+X)  → Salir. Si hay cambios sin guardar, pregunta si guardarlos.
+^W  (Ctrl+W)  → Buscar texto. Escribí lo que buscás, Enter para ir al match.
+^K  (Ctrl+K)  → Cortar la línea completa (Cut).
+^U  (Ctrl+U)  → Pegar lo que cortaste (Uncut/Paste).
+^G  (Ctrl+G)  → Ayuda completa de nano.
+^Z  (Ctrl+Z)  → Suspender nano (volvés al shell temporalmente, fg para regresar).
+^/  (Ctrl+/)  → Ir a una línea específica (útil para archivos largos).
+M-U (Alt+U)   → Deshacer.
+M-E (Alt+E)   → Rehacer.</span>
+
+<span class="tok-comment"># Flujo típico para editar ~/.bashrc:</span>
+<span class="tok-cmd">nano</span> ~/.bashrc
+<span class="tok-comment"># ... editás lo que necesitás ...</span>
+<span class="tok-comment"># Ctrl+O → Enter (guardar con el mismo nombre)</span>
+<span class="tok-comment"># Ctrl+X (salir)</span>
+<span class="tok-cmd">source</span> ~/.bashrc      <span class="tok-comment"># aplicar los cambios sin reiniciar la terminal</span></code></pre>
+      </div>
+
+      <div class="callout tip">
+        <span class="callout-icon">💡</span>
+        <div><strong>Sobre VSCode y editores gráficos:</strong> Podés editar archivos de tu home perfectamente con VSCode u otro editor gráfico. El problema aparece cuando necesitás editar archivos del sistema (en <code class="inline">/etc/</code>, <code class="inline">/usr/</code>, etc.) — esos requieren sudo y es más fácil hacerlo desde la terminal con <code class="inline">sudo nano</code>. Aprende nano para esos momentos.</div>
+      </div>
+
+      <h3 class="section-title">man pages — la documentación del sistema</h3>
+      <div class="prose">
+        <p>Las páginas del manual (<em>man pages</em>) son la documentación oficial de cada comando, llamada de sistema y archivo de configuración. Están instaladas en tu sistema y funcionan sin internet. Es el primer lugar donde un senior mira cuando no recuerda algo.</p>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><span class="code-label">man — el manual del sistema</span><button class="copy-btn">copiar</button></div>
+        <pre><code><span class="tok-comment"># Abrir el manual de un comando</span>
+<span class="tok-cmd">man</span> ls
+<span class="tok-cmd">man</span> grep
+<span class="tok-cmd">man</span> bash          <span class="tok-comment"># el manual completo de bash (muy largo, pero exhaustivo)</span>
+<span class="tok-cmd">man</span> chmod
+
+<span class="tok-comment"># Navegar dentro de man (usa less como paginador)</span>
+<span class="tok-out">q           → salir
+↑ ↓         → scroll línea a línea
+Espacio     → página siguiente
+b           → página anterior
+/texto      → buscar "texto" hacia adelante
+?texto      → buscar "texto" hacia atrás
+n           → siguiente resultado de búsqueda
+N           → resultado anterior
+g           → ir al principio
+G           → ir al final</span>
+
+<span class="tok-comment"># Las secciones del manual — cada número es un tipo diferente</span>
+<span class="tok-out">1  → Comandos del usuario (ls, grep, find...)
+2  → Llamadas al sistema del kernel (read, write, open...)
+3  → Funciones de bibliotecas C (printf, malloc...)
+5  → Archivos de configuración (/etc/passwd, /etc/fstab...)
+8  → Comandos de administración del sistema (mount, iptables...)</span>
+
+<span class="tok-comment"># Acceder a una sección específica</span>
+<span class="tok-cmd">man</span> 5 passwd        <span class="tok-comment"># formato del archivo /etc/passwd (no el comando)</span>
+<span class="tok-cmd">man</span> 1 passwd        <span class="tok-comment"># el comando passwd para cambiar contraseñas</span>
+
+<span class="tok-comment"># Buscar en todos los manuales por tema</span>
+<span class="tok-cmd">man</span> <span class="tok-flag">-k</span> <span class="tok-string">"network"</span>   <span class="tok-comment"># o: apropos "network"</span>
+<span class="tok-out">ss (8)               - another utility to investigate sockets
+ip (8)               - show / manipulate routing, network devices...</span>
+
+<span class="tok-comment"># Descripción en una línea de un comando</span>
+<span class="tok-cmd">whatis</span> ls
+<span class="tok-out">ls (1)               - list directory contents</span></code></pre>
+      </div>
+
+      <h3 class="section-title">--help y otros atajos de documentación</h3>
+
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><span class="code-label">formas rápidas de obtener ayuda</span><button class="copy-btn">copiar</button></div>
+        <pre><code><span class="tok-comment"># La mayoría de comandos tiene --help o -h</span>
+<span class="tok-cmd">ls</span> <span class="tok-flag">--help</span>
+<span class="tok-cmd">grep</span> <span class="tok-flag">--help</span>
+<span class="tok-cmd">find</span> <span class="tok-flag">--help</span>
+
+<span class="tok-comment"># Si el output es muy largo, pipealo a less</span>
+<span class="tok-cmd">git</span> <span class="tok-flag">--help</span> | <span class="tok-cmd">less</span>
+
+<span class="tok-comment"># Algunos comandos usan -h en vez de --help</span>
+<span class="tok-cmd">df</span> <span class="tok-flag">-h</span>               <span class="tok-comment"># aquí -h significa "human readable", no "help"</span>
+<span class="tok-comment"># (los flags cortos tienen múltiples usos — siempre verificá en man)</span>
+
+<span class="tok-comment"># type — saber qué es un comando antes de usarlo</span>
+<span class="tok-cmd">type</span> ls              <span class="tok-out">ls is /usr/bin/ls</span>
+<span class="tok-cmd">type</span> cd              <span class="tok-out">cd is a shell builtin</span>  <span class="tok-comment"># built-in del shell, no hay man separado</span>
+<span class="tok-cmd">type</span> ll              <span class="tok-out">ll is aliased to 'ls -lah'</span>  <span class="tok-comment"># es un alias</span>
+
+<span class="tok-comment"># which — dónde está el ejecutable</span>
+<span class="tok-cmd">which</span> python3        <span class="tok-out">/usr/bin/python3</span>
+<span class="tok-cmd">which</span> node           <span class="tok-out">/home/antonio/.nvm/versions/node/v20.0.0/bin/node</span>
+
+<span class="tok-comment"># tldr — versión simplificada y con ejemplos prácticos (instalar aparte)</span>
+<span class="tok-comment"># En Distrobox Ubuntu: sudo apt install tldr && tldr --update</span>
+<span class="tok-cmd">tldr</span> tar             <span class="tok-comment"># muestra los usos más comunes de tar, sin la documentación completa</span>
+<span class="tok-cmd">tldr</span> find</code></pre>
+      </div>
+
+      <h3 class="section-title">Cómo leer un mensaje de error</h3>
+      <div class="prose">
+        <p>El 80% del tiempo que pasan los principiantes "bloqueados" es porque no saben leer el error que tienen en pantalla. Los errores de Linux tienen una estructura predecible.</p>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><span class="code-label">anatomía de los errores más comunes</span><button class="copy-btn">copiar</button></div>
+        <pre><code><span class="tok-comment"># ── ERROR 1: command not found ──────────────────────────────</span>
+$ python script.py
+<span class="tok-out">bash: python: command not found</span>
+
+<span class="tok-comment"># Diagnóstico: "python" no existe en el PATH</span>
+<span class="tok-comment"># Causas posibles:</span>
+<span class="tok-comment"># 1. No está instalado → instalar python3 con rpm-ostree</span>
+<span class="tok-comment"># 2. El comando correcto es "python3", no "python"</span>
+<span class="tok-comment"># 3. Está instalado pero no está en el PATH</span>
+<span class="tok-cmd">which</span> python3        <span class="tok-comment"># verificar si python3 existe</span>
+<span class="tok-cmd">python3</span> script.py    <span class="tok-comment"># intentar con python3</span>
+
+<span class="tok-comment"># ── ERROR 2: Permission denied ───────────────────────────────</span>
+$ cat /etc/shadow
+<span class="tok-out">cat: /etc/shadow: Permission denied</span>
+
+<span class="tok-comment"># Diagnóstico: no tenés permisos para leer ese archivo</span>
+<span class="tok-cmd">ls</span> <span class="tok-flag">-la</span> /etc/shadow   <span class="tok-out">-rw-r----- 1 root shadow 1234</span>
+<span class="tok-comment"># Solo root (y el grupo shadow) pueden leer /etc/shadow</span>
+<span class="tok-cmd">sudo</span> <span class="tok-cmd">cat</span> /etc/shadow  <span class="tok-comment"># solución: usar sudo</span>
+
+<span class="tok-comment"># ── ERROR 3: No such file or directory ───────────────────────</span>
+$ cd /home/usuario/Documentos/proyecto
+<span class="tok-out">bash: cd: /home/usuario/Documentos/proyecto: No such file or directory</span>
+
+<span class="tok-comment"># Diagnóstico: la ruta no existe</span>
+<span class="tok-comment"># Causas posibles:</span>
+<span class="tok-comment"># 1. Typo en el nombre</span>
+<span class="tok-comment"># 2. El directorio no se creó todavía</span>
+<span class="tok-comment"># 3. En Linux los nombres SON case-sensitive: "Documentos" ≠ "documentos"</span>
+<span class="tok-cmd">ls</span> /home/usuario/    <span class="tok-comment"># verificar qué directorios existen</span>
+
+<span class="tok-comment"># ── ERROR 4: error multilínea (leer de abajo hacia arriba) ───</span>
+$ npm install
+<span class="tok-out">npm WARN deprecated request@2.88.2
+npm WARN deprecated tough-cookie@2.5.0
+npm ERR! code ERESOLVE
+npm ERR! ERESOLVE unable to resolve dependency tree
+npm ERR!
+npm ERR! While resolving: my-app@1.0.0
+npm ERR! Found: react@18.2.0
+npm ERR! Could not resolve dependency:
+npm ERR! peer react@"^17.0.0" from old-package@1.0.0
+npm ERR! Fix the upstream dependency conflict</span>
+
+<span class="tok-comment"># Cómo leer esto:</span>
+<span class="tok-comment"># 1. Ignorá los WARN al principio (son avisos, no errores)</span>
+<span class="tok-comment"># 2. Las líneas con ERR! son las importantes</span>
+<span class="tok-comment"># 3. "ERESOLVE unable to resolve dependency tree" = el problema raíz</span>
+<span class="tok-comment"># 4. "peer react@^17.0.0 from old-package" = causa específica</span>
+<span class="tok-comment"># 5. "old-package" requiere React 17, pero tenés React 18 instalado</span></code></pre>
+      </div>
+
+      <div class="callout tip">
+        <span class="callout-icon">💡</span>
+        <div><strong>Cómo buscar ayuda en internet efectivamente:</strong> Copiá el mensaje de error <em>específico</em> (no el output completo) y buscalo en Google. Agregá el nombre de la distro o el comando si es ambiguo. Por ejemplo: <code class="inline">"ERESOLVE unable to resolve dependency tree" npm</code> o <code class="inline">"Permission denied" /etc/shadow linux</code>. La <strong>Arch Wiki</strong> es la mejor documentación de Linux en internet, aunque sea para otras distros — los conceptos son los mismos.</div>
+      </div>
+
+      <div class="quiz" id="q0c1">
+        <div class="quiz-title">Quiz — Módulo 0C</div>
+        <div class="quiz-q">Estás en nano y editaste ~/.bashrc. ¿Cuál es la secuencia correcta para guardar y salir?</div>
+        <div class="quiz-opts">
+          <button class="quiz-opt" onclick="answerQuiz('q0c1',0,2,'Incorrecto. Ctrl+S es el atajo de "guardar" en programas gráficos de Windows/Mac, pero en nano no funciona por defecto. En terminales, Ctrl+S históricamente "freezea" el output (XON/XOFF flow control).')">A) Ctrl+S para guardar, luego Ctrl+Q para salir</button>
+          <button class="quiz-opt" onclick="answerQuiz('q0c1',1,2,'Incorrecto. Escape no guarda ni sale en nano. Escape se usa en Vim para cambiar de modo, pero nano es diferente.')">B) Escape para guardar, luego :q para salir (como en Vim)</button>
+          <button class="quiz-opt" onclick="answerQuiz('q0c1',2,2,'Correcto. Ctrl+O (Write Out) guarda el archivo — nano muestra el nombre del archivo, presionás Enter para confirmar. Luego Ctrl+X para salir. Podés hacer Ctrl+X directamente si hay cambios y nano te pregunta si guardar (presionás Y y Enter).')">C) Ctrl+O para guardar (confirmar con Enter), luego Ctrl+X para salir</button>
+        </div>
+        <div class="quiz-feedback"></div>
+        <button class="quiz-reset">reintentar</button>
+      </div>
+
+      <div class="quiz" id="q0c2">
+        <div class="quiz-title">Quiz — Módulo 0C</div>
+        <div class="quiz-q">Ves el error: <code>bash: docker: command not found</code>. ¿Cuáles son las causas más probables?</div>
+        <div class="quiz-opts">
+          <button class="quiz-opt" onclick="answerQuiz('q0c2',0,0,'Correcto. "command not found" significa que bash no encuentra el ejecutable "docker" en ninguno de los directorios del $PATH. Las causas más comunes son: (1) Docker no está instalado, (2) está instalado en un Distrobox y no fue exportado al host, o (3) fue instalado en un directorio no incluido en $PATH. Verificás con: which docker, o si no hay output, está en opción 1 o 2.')">A) Docker no está instalado en el sistema, o está instalado pero no en el $PATH</button>
+          <button class="quiz-opt" onclick="answerQuiz('q0c2',1,0,'Incorrecto. "command not found" no tiene nada que ver con permisos. "Permission denied" es el error de permisos. "command not found" es un problema de instalación o de PATH.')">B) No tenés permisos para ejecutar docker — necesitás sudo</button>
+          <button class="quiz-opt" onclick="answerQuiz('q0c2',2,0,'Incorrecto. Este error no lo produce el propio Docker sino bash, que ni siquiera encontró el ejecutable. Docker no puede "no estar corriendo" si el comando no existe.')">C) Docker está instalado pero el servicio no está corriendo</button>
+        </div>
+        <div class="quiz-feedback"></div>
+        <button class="quiz-reset">reintentar</button>
+      </div>
+
+      <div class="exercise">
+        <div class="exercise-label">Ejercicio práctico</div>
+        <p>Abrí <code class="inline">nano ~/prueba-nano.txt</code>, escribí tres líneas de texto cualquiera, guardá con Ctrl+O y salí con Ctrl+X. Luego verificá con <code class="inline">cat ~/prueba-nano.txt</code> que el contenido se guardó. Después ejecutá <code class="inline">man ls</code>, buscá la opción <code class="inline">-R</code> con <code class="inline">/</code> y leé qué hace. Finalmente ejecutá <code class="inline">man -k "disk"</code> y listá tres comandos relacionados con discos que encuentres.</p>
+      </div>
+    </section>
+
+    <hr class="mod-divider">
+
+    <!-- ───── MÓDULO 0D ───── -->
+    <section class="module" id="mod0d">
+      <div class="module-header">
+        <span class="module-number">MOD 0D</span>
+        <div>
+          <div class="module-title">Compresión, archivos y usuarios del sistema</div>
+          <div class="module-subtitle">tar, grupos de Linux y por qué importa saber quién sos</div>
+        </div>
+      </div>
+
+      <div class="prose">
+        <p>Dos habilidades que van a desbloquearte en los primeros días: saber manipular archivos comprimidos (el 90% del software que instalás manualmente viene en un <code class="inline">.tar.gz</code>) y entender el sistema de usuarios y grupos (que es exactamente lo que resuelve el clásico "Got permission denied while trying to connect to the Docker daemon socket").</p>
+      </div>
+
+      <h3 class="section-title">tar — la herramienta de compresión de Linux</h3>
+      <div class="prose">
+        <p><code class="inline">tar</code> es el comando estándar para crear y extraer archivos comprimidos en Linux. El nombre viene de "tape archive". Los flags parecen crípticos al principio pero tienen una lógica.</p>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><span class="code-label">tar — crear, extraer y listar</span><button class="copy-btn">copiar</button></div>
+        <pre><code><span class="tok-comment"># ── CREAR un archivo comprimido ──────────────────────────────</span>
+<span class="tok-cmd">tar</span> <span class="tok-flag">-czf</span> backup.tar.gz  carpeta/         <span class="tok-comment"># comprimir una carpeta</span>
+<span class="tok-cmd">tar</span> <span class="tok-flag">-czf</span> backup.tar.gz  archivo1 archivo2 carpeta/  <span class="tok-comment"># múltiples cosas</span>
+<span class="tok-cmd">tar</span> <span class="tok-flag">-cjf</span> backup.tar.bz2 carpeta/         <span class="tok-comment"># bzip2: más compresión, más lento</span>
+<span class="tok-cmd">tar</span> <span class="tok-flag">-cJf</span> backup.tar.xz  carpeta/         <span class="tok-comment"># xz: mejor compresión, muy lento</span>
+
+<span class="tok-comment"># ── EXTRAER ──────────────────────────────────────────────────</span>
+<span class="tok-cmd">tar</span> <span class="tok-flag">-xzf</span> archivo.tar.gz                  <span class="tok-comment"># extraer aquí</span>
+<span class="tok-cmd">tar</span> <span class="tok-flag">-xzf</span> archivo.tar.gz <span class="tok-flag">-C</span> /destino/    <span class="tok-comment"># extraer en otro directorio (-C = Change dir)</span>
+<span class="tok-cmd">tar</span> <span class="tok-flag">-xjf</span> archivo.tar.bz2                 <span class="tok-comment"># extraer bzip2</span>
+<span class="tok-cmd">tar</span> <span class="tok-flag">-xJf</span> archivo.tar.xz                  <span class="tok-comment"># extraer xz</span>
+
+<span class="tok-comment"># ── VER CONTENIDO sin extraer ────────────────────────────────</span>
+<span class="tok-cmd">tar</span> <span class="tok-flag">-tzf</span> archivo.tar.gz                  <span class="tok-comment"># listar archivos dentro</span>
+
+<span class="tok-comment"># ── Memorizar los flags ──────────────────────────────────────</span>
+<span class="tok-out"># c = Create  (crear)
+# x = eXtract (extraer)
+# t = lisT    (listar)
+# z = gZip    (formato .gz)
+# j = bzip2   (formato .bz2 — la j no tiene lógica, hay que memorizarla)
+# J = xz      (formato .xz — J mayúscula)
+# f = File    (SIEMPRE va al final, el nombre del archivo va después)
+# v = Verbose (mostrar cada archivo procesado — opcional, útil para debug)
+# C = Change dir (directorio destino — va después del flag)</span>
+
+<span class="tok-comment"># ── zip/unzip (formato compatible con Windows) ───────────────</span>
+<span class="tok-cmd">zip</span> <span class="tok-flag">-r</span> archivo.zip carpeta/             <span class="tok-comment"># crear zip recursivo</span>
+<span class="tok-cmd">unzip</span> archivo.zip                        <span class="tok-comment"># extraer aquí</span>
+<span class="tok-cmd">unzip</span> archivo.zip <span class="tok-flag">-d</span> /destino/          <span class="tok-comment"># extraer en otro directorio</span>
+<span class="tok-cmd">unzip</span> <span class="tok-flag">-l</span> archivo.zip                    <span class="tok-comment"># listar contenido sin extraer</span></code></pre>
+      </div>
+
+      <div class="callout tip">
+        <span class="callout-icon">💡</span>
+        <div><strong>Truco moderno:</strong> Muchas versiones modernas de tar detectan automáticamente el formato. Podés usar <code class="inline">tar -xf archivo.tar.gz</code> sin especificar <code class="inline">-z</code> y tar elige el descompresor correcto. Pero es buena práctica ser explícito — hace los scripts más claros.</div>
+      </div>
+
+      <h3 class="section-title">Usuarios y grupos — quién sos en el sistema</h3>
+      <div class="prose">
+        <p>Cada usuario en Linux tiene un UID (User ID) y pertenece a uno o más grupos. Los grupos son la forma que tiene Linux de dar permisos adicionales sin hacer a alguien root. "Sos del grupo docker" significa que podés usar docker sin sudo.</p>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><span class="code-label">id, whoami, groups — quién sos</span><button class="copy-btn">copiar</button></div>
+        <pre><code><span class="tok-comment"># Ver toda tu información de usuario</span>
+<span class="tok-cmd">id</span>
+<span class="tok-out">uid=1000(antonio) gid=1000(antonio) groups=1000(antonio),10(wheel),100(users),985(audio),986(video),991(lp),992(scanner)</span>
+
+<span class="tok-comment"># Leer la salida de id:</span>
+<span class="tok-comment"># uid=1000(antonio)  → tu User ID — el primer usuario normal siempre es 1000</span>
+<span class="tok-comment"># gid=1000(antonio)  → tu Group ID principal</span>
+<span class="tok-comment"># groups=...         → TODOS tus grupos — acá viven los permisos adicionales</span>
+
+<span class="tok-cmd">whoami</span>              <span class="tok-out">antonio</span>  <span class="tok-comment"># solo tu nombre de usuario</span>
+<span class="tok-cmd">groups</span>              <span class="tok-out">antonio wheel users audio video</span>  <span class="tok-comment"># tus grupos</span>
+
+<span class="tok-comment"># Grupos importantes en Bazzite/Fedora:</span>
+<span class="tok-out">wheel     → puede usar sudo (= grupo "sudo" en Ubuntu)
+docker    → puede usar docker sin sudo
+audio     → puede acceder a dispositivos de audio
+video     → puede acceder a la GPU (necesario para algunos programas)
+input     → puede leer dispositivos de input (teclado, mouse)
+kvm       → puede usar virtualización KVM
+dialout   → puede usar puertos serie (Arduino, etc.)</span>
+
+<span class="tok-comment"># ── Agregar tu usuario a un grupo ─────────────────────────────</span>
+<span class="tok-comment"># Caso de uso más común: poder usar docker sin sudo</span>
+<span class="tok-cmd">sudo</span> usermod <span class="tok-flag">-aG</span> docker <span class="tok-var">$USER</span>
+<span class="tok-comment"># -a = append (agregar, no reemplazar grupos existentes)</span>
+<span class="tok-comment"># -G = grupos secundarios</span>
+<span class="tok-comment"># $USER = variable con tu nombre de usuario</span>
+
+<span class="tok-comment"># ⚠️ IMPORTANTE: el cambio de grupo NO toma efecto en la sesión actual</span>
+<span class="tok-comment"># Necesitás cerrar sesión y volver a entrar (o usar: newgrp docker)</span>
+<span class="tok-cmd">groups</span>              <span class="tok-comment"># todavía no muestra docker</span>
+<span class="tok-comment"># [cerrar sesión y volver a entrar]</span>
+<span class="tok-cmd">groups</span>              <span class="tok-out">antonio wheel users audio video docker</span>  <span class="tok-comment"># ahora sí</span>
+
+<span class="tok-comment"># Verificar grupos de otro usuario</span>
+<span class="tok-cmd">groups</span> root
+<span class="tok-cmd">id</span> root             <span class="tok-out">uid=0(root) gid=0(root) groups=0(root)</span></code></pre>
+      </div>
+
+      <h3 class="section-title">El error de Docker que bloquea a todos</h3>
+      <div class="prose">
+        <p>Este es el error número uno que detiene a los principiantes cuando instalan Docker. Tiene una sola causa y una sola solución:</p>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><span class="code-label">el error de docker más común — y su solución</span><button class="copy-btn">copiar</button></div>
+        <pre><code><span class="tok-comment"># El error:</span>
+$ docker ps
+<span class="tok-out">Got permission denied while trying to connect to the Docker daemon socket at
+unix:///var/run/docker.sock: Get "http://%2Fvar%2Frun%2Fdocker.sock/v1.24/containers/json":
+dial unix /var/run/docker.sock: connect: permission denied</span>
+
+<span class="tok-comment"># Diagnóstico:</span>
+<span class="tok-comment"># El socket de docker (/var/run/docker.sock) solo puede leerlo root y el grupo "docker"</span>
+<span class="tok-cmd">ls</span> <span class="tok-flag">-la</span> /var/run/docker.sock
+<span class="tok-out">srw-rw---- 1 root docker 0 Jan 15 10:23 /var/run/docker.sock</span>
+<span class="tok-comment"># Solo root y el grupo "docker" tienen acceso (rw-)                    ↑</span>
+
+<span class="tok-comment"># Solución: agregarte al grupo docker</span>
+<span class="tok-cmd">sudo</span> usermod <span class="tok-flag">-aG</span> docker <span class="tok-var">$USER</span>
+
+<span class="tok-comment"># Aplicar sin cerrar sesión (solo para la sesión actual)</span>
+<span class="tok-cmd">newgrp</span> docker
+
+<span class="tok-comment"># Verificar:</span>
+<span class="tok-cmd">docker</span> ps     <span class="tok-out">CONTAINER ID   IMAGE   COMMAND   CREATED   STATUS   PORTS   NAMES</span>
+<span class="tok-comment"># ✓ Funciona sin sudo</span></code></pre>
+      </div>
+
+      <h3 class="section-title">Metodología de debugging — un proceso, no magia</h3>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Paso</th><th>Qué hacer</th><th>Ejemplo</th></tr></thead>
+          <tbody>
+            <tr><td><strong>1. Leer el error</strong></td><td>Lee el error completo. No lo ignores porque no lo entendés todo.</td><td>"Permission denied" vs "command not found" tienen causas muy diferentes</td></tr>
+            <tr><td><strong>2. Identificar el tipo</strong></td><td>¿Es de permisos? ¿De PATH? ¿De dependencias? ¿De configuración?</td><td>"Permission denied" = problema de permisos o grupos</td></tr>
+            <tr><td><strong>3. Aislar el problema</strong></td><td>Ejecutá comandos más simples para confirmar tu hipótesis.</td><td><code>ls -la /var/run/docker.sock</code> para ver permisos del socket</td></tr>
+            <tr><td><strong>4. Buscar con precisión</strong></td><td>Copiá el mensaje de error exacto a Google. Agregá distro si es relevante.</td><td>"permission denied docker socket fedora"</td></tr>
+            <tr><td><strong>5. Verificar la solución</strong></td><td>Entendé por qué la solución funciona antes de aplicarla.</td><td>Entender que usermod -aG agrega al grupo, no reemplaza</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="quiz" id="q0d1">
+        <div class="quiz-title">Quiz — Módulo 0D</div>
+        <div class="quiz-q">¿Cuál es el comando correcto para extraer el archivo <code>proyecto.tar.gz</code> dentro del directorio <code>/opt/</code>?</div>
+        <div class="quiz-opts">
+          <button class="quiz-opt" onclick="answerQuiz('q0d1',0,2,'Incorrecto. tar -czf es para CREAR (c = create) un archivo comprimido. Para extraer se usa -x (extract).')">A) <code>tar -czf proyecto.tar.gz -C /opt/</code></button>
+          <button class="quiz-opt" onclick="answerQuiz('q0d1',1,2,'Incorrecto. unzip es para archivos .zip, no para .tar.gz. Son formatos distintos.')">B) <code>unzip proyecto.tar.gz -d /opt/</code></button>
+          <button class="quiz-opt" onclick="answerQuiz('q0d1',2,2,'Correcto. -x extrae, -z indica que es gzip, -f indica que el siguiente argumento es el nombre del archivo, y -C /opt/ cambia el directorio de destino. El orden importa: -f debe estar antes del nombre del archivo y -C antes del directorio.')">C) <code>tar -xzf proyecto.tar.gz -C /opt/</code></button>
+        </div>
+        <div class="quiz-feedback"></div>
+        <button class="quiz-reset">reintentar</button>
+      </div>
+
+      <div class="quiz" id="q0d2">
+        <div class="quiz-title">Quiz — Módulo 0D</div>
+        <div class="quiz-q">Ejecutás <code>sudo usermod -aG docker $USER</code> y luego intentás <code>docker ps</code>, pero sigue dando "Permission denied". ¿Por qué?</div>
+        <div class="quiz-opts">
+          <button class="quiz-opt" onclick="answerQuiz('q0d2',0,0,'Correcto. Los grupos en Linux se cargan al inicio de la sesión. Cuando ejecutás sudo usermod -aG docker $USER, el cambio se aplica en el archivo /etc/group inmediatamente, pero tu sesión actual ya tiene cargada la lista de grupos anterior. Necesitás cerrar sesión y volver a entrar para que la nueva membresía de grupo sea efectiva. Alternativa rápida para la sesión actual: newgrp docker.')">A) Los cambios de grupo se aplican en la próxima sesión — necesitás cerrar sesión y volver a entrar</button>
+          <button class="quiz-opt" onclick="answerQuiz('q0d2',1,0,'Incorrecto. usermod -aG no requiere reiniciar el servicio docker. El daemon de docker sigue corriendo; el problema es que tu sesión no tiene cargado el nuevo grupo.')">B) El servicio de docker necesita reiniciarse después de cambiar los grupos</button>
+          <button class="quiz-opt" onclick="answerQuiz('q0d2',2,0,'Incorrecto. El nombre del grupo en Linux es "docker" (minúscula). El comando sudo usermod -aG docker $USER es correcto.')">C) El nombre del grupo es "Docker" con mayúscula, el comando estuvo mal escrito</button>
+        </div>
+        <div class="quiz-feedback"></div>
+        <button class="quiz-reset">reintentar</button>
+      </div>
+
+      <div class="exercise">
+        <div class="exercise-label">Ejercicio práctico</div>
+        <p>Creá un directorio de prueba con algunos archivos dentro, luego comprimilo con <code class="inline">tar -czf mi-backup.tar.gz prueba/</code>. Verificá el contenido con <code class="inline">tar -tzf mi-backup.tar.gz</code> sin extraer. Extraelo en <code class="inline">/tmp/</code> con <code class="inline">tar -xzf mi-backup.tar.gz -C /tmp/</code>. Luego ejecutá <code class="inline">id</code> y anotá todos tus grupos. Verificá si "docker" está en la lista — si no está, ejecutá <code class="inline">sudo usermod -aG docker $USER</code>, cerrá sesión, volvé a entrar y verificá de nuevo.</p>
+      </div>
+    </section>
+
+    <div class="lesson-nav">
+      <span></span>
+      <a href="fase1.html" class="next">
+        <div class="nav-dir">siguiente fase →</div>
+        <div class="nav-title">Fase 1: El sistema desde cero</div>
+      </a>
+    </div>
+
+  </main>
+</div>
+
+<script src="assets/course.js"></script>
+<script>
+function answerQuiz(id, chosen, correct, explanation) {
+  const quiz = document.getElementById(id);
+  const opts = quiz.querySelectorAll('.quiz-opt');
+  const feedback = quiz.querySelector('.quiz-feedback');
+  opts.forEach(o => o.disabled = true);
+  opts[chosen].classList.add(chosen === correct ? 'correct' : 'wrong');
+  if (chosen !== correct) opts[correct].classList.add('correct');
+  feedback.className = 'quiz-feedback show ' + (chosen === correct ? 'ok' : 'fail');
+  feedback.textContent = (chosen === correct ? '✓ Correcto. ' : '✗ Incorrecto. ') + explanation;
+  document.querySelectorAll('.quiz-reset').forEach(btn => {
+    btn.onclick = () => {
+      const q = btn.closest('.quiz');
+      q.querySelectorAll('.quiz-opt').forEach(o => { o.disabled = false; o.classList.remove('correct', 'wrong'); });
+      q.querySelector('.quiz-feedback').className = 'quiz-feedback';
+    };
+  });
+  let cnt = 0;
+  document.querySelectorAll('.quiz').forEach(q => { if (q.querySelector('.quiz-opt[disabled]')) cnt++; });
+  const total = document.querySelectorAll('.quiz').length;
+  const bar = document.querySelector('.progress-fill');
+  if (bar) bar.style.width = Math.round((cnt / total) * 100) + '%';
+  const label = document.querySelector('.sidebar .progress-bar + div');
+  if (label) label.textContent = cnt + ' / ' + total + ' quizzes';
+}
+</script>
+</body>
+</html>

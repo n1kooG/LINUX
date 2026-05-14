@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fase 4 — Administración avanzada · Linux Curso</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,700;1,400&family=Syne:wght@400;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<nav class="topnav">
+  <a href="index.html" class="topnav-logo">linux<span>.curso</span></a>
+  <div class="topnav-links">
+    <a href="fase0.html">Fase 0</a>
+    <a href="fase1.html">Fase 1</a>
+    <a href="fase2.html">Fase 2</a>
+    <a href="fase3.html">Fase 3</a>
+    <a href="fase4.html" class="active">Fase 4</a>
+    <a href="fase5.html">Fase 5</a>
+  </div>
+  <a href="index.html" class="topnav-home">← Inicio</a>
+</nav>
+<div class="page-wrap">
+  <aside class="sidebar">
+    <div class="sidebar-section">Fase 4</div>
+    <a href="#mod13" class="active"><span class="mod-num">13</span>systemd</a>
+    <a href="#mod14"><span class="mod-num">14</span>Seguridad</a>
+    <a href="#mod15"><span class="mod-num">15</span>Performance</a>
+    <a href="#mod16"><span class="mod-num">16</span>CI/CD</a>
+    <div class="sidebar-section">Progreso</div>
+    <div style="padding:0 1rem 1rem">
+      <div class="progress-bar"><div class="progress-fill" style="width:0%"></div></div>
+      <div style="font-size:11px;color:var(--muted);font-family:var(--mono)">0 / 8 quizzes</div>
+    </div>
+  </aside>
+  <main class="content">
+    <div class="phase-hero">
+      <div class="phase-tag">● Fase 4 · Semanas 10–12</div>
+      <h1 class="phase-title">Administración <span>avanzada</span></h1>
+      <p class="phase-desc">Llegás al nivel donde entendés cómo el sistema se sostiene a sí mismo: systemd como el proceso madre de todo, el modelo de seguridad de Linux en profundidad, cómo diagnosticar y resolver problemas de performance, y cómo automatizar despliegues con CI/CD.</p>
+      <div class="phase-meta">
+        <div class="phase-meta-item">📅 <strong>3 semanas</strong> estimadas</div>
+        <div class="phase-meta-item">📦 <strong>4 módulos</strong></div>
+        <div class="phase-meta-item">🧪 <strong>8 quizzes</strong></div>
+      </div>
+    </div>
+
+    <!-- MOD 13 -->
+    <section class="module" id="mod13">
+      <div class="module-header">
+        <span class="module-number">MOD 13</span>
+        <div>
+          <div class="module-title">systemd en profundidad</div>
+          <div class="module-subtitle">El proceso 1 — el que inicia y gestiona todo lo demás</div>
+        </div>
+      </div>
+      <div class="prose">
+        <p>systemd es el init system de prácticamente todas las distros Linux modernas, incluida Bazzite/Fedora. Es el proceso con PID 1 — el primero que corre el kernel, y del que descienden todos los demás. Entenderlo bien te permite crear servicios propios, debuggear problemas de arranque y administrar cualquier servidor Linux.</p>
+      </div>
+
+      <h3 class="section-title">systemctl — gestionar servicios</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><span class="code-label">systemctl — el comando principal de systemd</span><button class="copy-btn">copiar</button></div>
+        <pre><code><span class="tok-comment"># Ver estado del sistema</span>
+<span class="tok-cmd">systemctl</span> status            <span class="tok-comment"># resumen del sistema</span>
+<span class="tok-cmd">systemctl</span> list-units        <span class="tok-comment"># todos los units activos</span>
+<span class="tok-cmd">systemctl</span> list-units <span class="tok-flag">--failed</span>  <span class="tok-comment"># solo los que fallaron</span>
+
+<span class="tok-comment"># Gestionar un servicio</span>
+<span class="tok-cmd">systemctl</span> status nginx       <span class="tok-comment"># ver estado + últimas líneas de log</span>
+<span class="tok-cmd">systemctl</span> start nginx        <span class="tok-comment"># iniciar ahora</span>
+<span class="tok-cmd">systemctl</span> stop nginx         <span class="tok-comment"># detener ahora</span>
+<span class="tok-cmd">systemctl</span> restart nginx      <span class="tok-comment"># detener + iniciar</span>
+<span class="tok-cmd">systemctl</span> reload nginx       <span class="tok-comment"># recargar config sin reiniciar (si lo soporta)</span>
+<span class="tok-cmd">systemctl</span> enable nginx       <span class="tok-comment"># arrancar en el boot</span>
+<span class="tok-cmd">systemctl</span> disable nginx      <span class="tok-comment"># NO arrancar en el boot</span>
+<span class="tok-cmd">systemctl</span> enable --now nginx <span class="tok-comment"># enable + start en un comando</span>
+<span class="tok-cmd">systemctl</span> is-active nginx    <span class="tok-comment"># exit 0 si activo (útil en scripts)</span>
+<span class="tok-cmd">systemctl</span> is-enabled nginx   <span class="tok-comment"># exit 0 si habilitado en boot</span>
+
+<span class="tok-comment"># Análisis de arranque</span>
+<span class="tok-cmd">systemd-analyze</span>              <span class="tok-comment"># tiempo total de boot</span>
+<span class="tok-cmd">systemd-analyze</span> blame        <span class="tok-comment"># qué servicios tardaron más</span>
+<span class="tok-cmd">systemd-analyze</span> critical-chain <span class="tok-comment"># cadena crítica de dependencias</span></code></pre>
+      </div>
+
+      <h3 class="section-title">Crear un unit file de servicio</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">ini</span><span class="code-label">/etc/systemd/system/mi-app.service</span><button class="copy-btn">copiar</button></div>
+        <pre><code><span class="tok-section">[Unit]</span>
+Description=Mi aplicación Node.js
+After=network.target postgresql.service
+Requires=postgresql.service
+
+<span class="tok-section">[Service]</span>
+<span class="tok-comment"># Usuario y directorio de trabajo</span>
+User=deploy
+Group=deploy
+WorkingDirectory=/opt/mi-app
+
+<span class="tok-comment"># El proceso a ejecutar</span>
+ExecStart=/usr/bin/node /opt/mi-app/dist/index.js
+ExecReload=/bin/kill -HUP $MAINPID
+
+<span class="tok-comment"># Variables de entorno</span>
+EnvironmentFile=/etc/mi-app/env
+
+<span class="tok-comment"># Reinicio automático</span>
+Restart=on-failure
+RestartSec=5s
+StartLimitBurst=3
+StartLimitIntervalSec=60s
+
+<span class="tok-comment"># Hardening de seguridad</span>
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/mi-app /var/log/mi-app
+
+<span class="tok-comment"># Logging</span>
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=mi-app
+
+<span class="tok-section">[Install]</span>
+WantedBy=multi-user.target</code></pre>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><span class="code-label">activar el servicio propio</span><button class="copy-btn">copiar</button></div>
+        <pre><code><span class="tok-comment"># Después de crear el .service file:</span>
+<span class="tok-cmd">systemctl</span> daemon-reload       <span class="tok-comment"># recargar la lista de units</span>
+<span class="tok-cmd">systemctl</span> enable --now mi-app
+<span class="tok-cmd">systemctl</span> status mi-app
+
+<span class="tok-comment"># Servicios de usuario (sin root, en el home)</span>
+<span class="tok-comment"># Ubicación: ~/.config/systemd/user/</span>
+<span class="tok-cmd">systemctl</span> <span class="tok-flag">--user</span> enable --now mi-servicio-usuario
+<span class="tok-cmd">loginctl</span> enable-linger $USER  <span class="tok-comment"># que corra aunque no estés logueado</span></code></pre>
+      </div>
+
+      <h3 class="section-title">journald — logs centralizados</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><span class="code-label">journalctl — leer logs del sistema</span><button class="copy-btn">copiar</button></div>
+        <pre><code><span class="tok-comment"># Ver logs de un servicio</span>
+<span class="tok-cmd">journalctl</span> <span class="tok-flag">-u</span> nginx                   <span class="tok-comment"># todos los logs de nginx</span>
+<span class="tok-cmd">journalctl</span> <span class="tok-flag">-u</span> nginx <span class="tok-flag">-f</span>               <span class="tok-comment"># follow (como tail -f)</span>
+<span class="tok-cmd">journalctl</span> <span class="tok-flag">-u</span> nginx <span class="tok-flag">-n</span> 50            <span class="tok-comment"># últimas 50 líneas</span>
+<span class="tok-cmd">journalctl</span> <span class="tok-flag">-u</span> nginx <span class="tok-flag">--since</span> <span class="tok-string">"1 hour ago"</span>
+<span class="tok-cmd">journalctl</span> <span class="tok-flag">-u</span> nginx <span class="tok-flag">--since</span> <span class="tok-string">"2025-01-15 10:00"</span> <span class="tok-flag">--until</span> <span class="tok-string">"2025-01-15 11:00"</span>
+
+<span class="tok-comment"># Filtrar por prioridad</span>
+<span class="tok-cmd">journalctl</span> <span class="tok-flag">-p</span> err                    <span class="tok-comment"># solo errores</span>
+<span class="tok-cmd">journalctl</span> <span class="tok-flag">-p</span> warning <span class="tok-flag">-u</span> sshd       <span class="tok-comment"># warnings de sshd</span>
+
+<span class="tok-comment"># Logs del boot actual y boots anteriores</span>
+<span class="tok-cmd">journalctl</span> <span class="tok-flag">-b</span>                        <span class="tok-comment"># boot actual</span>
+<span class="tok-cmd">journalctl</span> <span class="tok-flag">-b</span> -1                     <span class="tok-comment"># boot anterior</span>
+<span class="tok-cmd">journalctl</span> <span class="tok-flag">--list-boots</span>              <span class="tok-comment"># listar todos los boots</span>
+
+<span class="tok-comment"># Output en JSON (para procesar con jq)</span>
+<span class="tok-cmd">journalctl</span> <span class="tok-flag">-u</span> mi-app <span class="tok-flag">-o</span> json-pretty | <span class="tok-cmd">jq</span> <span class="tok-string">'.MESSAGE'</span> <span class="tok-flag">-r</span></code></pre>
+      </div>
+
+      <h3 class="section-title">systemd timers — cron moderno</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">ini</span><span class="code-label">backup.timer + backup.service</span><button class="copy-btn">copiar</button></div>
+        <pre><code><span class="tok-comment"># /etc/systemd/system/backup.service</span>
+<span class="tok-section">[Unit]</span>
+Description=Backup diario de la base de datos
+
+<span class="tok-section">[Service]</span>
+Type=oneshot
+User=deploy
+ExecStart=/opt/scripts/backup.sh
+
+<span class="tok-comment">---</span>
+
+<span class="tok-comment"># /etc/systemd/system/backup.timer</span>
+<span class="tok-section">[Unit]</span>
+Description=Ejecutar backup diariamente a las 2am
+Requires=backup.service
+
+<span class="tok-section">[Timer]</span>
+OnCalendar=*-*-* 02:00:00   <span class="tok-comment"># todos los días a las 2am</span>
+Persistent=true              <span class="tok-comment"># ejecutar si se perdió el tiempo (ej: estaba apagado)</span>
+
+<span class="tok-section">[Install]</span>
+WantedBy=timers.target</code></pre>
+      </div>
+
+      <div class="quiz" id="q13a">
+        <div class="quiz-title">Quiz — Módulo 13</div>
+        <div class="quiz-q">¿Cuál es la diferencia entre <code>systemctl start</code> y <code>systemctl enable</code>?</div>
+        <div class="quiz-opts">
+          <button class="quiz-opt" onclick="answerQuiz('q13a',0,0,'Correcto. start inicia el servicio ahora mismo, pero si el sistema reinicia, no va a arrancar solo. enable crea los symlinks necesarios para que systemd lo inicie en el boot — pero no lo inicia inmediatamente. Para hacer ambas cosas en un comando usás enable --now.')">A) <code>start</code> inicia el servicio ahora; <code>enable</code> lo configura para arrancar en el próximo boot. Son independientes.</button>
+          <button class="quiz-opt" onclick="answerQuiz('q13a',1,0,'Incorrecto. start no habilita el inicio automático. Un servicio puede estar corriendo ahora (start) sin estar habilitado en el boot (enable), y viceversa.')">B) Son equivalentes — ambos inician el servicio y lo habilitan en el boot</button>
+          <button class="quiz-opt" onclick="answerQuiz('q13a',2,0,'Incorrecto. enable no requiere que el servicio esté corriendo. Simplemente crea symlinks en los targets correctos para que se inicie en el boot.')">C) <code>enable</code> solo funciona si el servicio ya está corriendo con <code>start</code></button>
+        </div>
+        <div class="quiz-feedback"></div>
+        <button class="quiz-reset">reintentar</button>
+      </div>
+
+      <div class="exercise">
+        <div class="exercise-label">Ejercicio práctico</div>
+        <p>Creá un unit file de servicio para un script simple (puede ser un servidor HTTP con Python: <code class="inline">python3 -m http.server 8888</code>). El servicio debe reiniciarse automáticamente si falla, correr con tu usuario (no root), y usar <code class="inline">PrivateTmp=yes</code>. Habilitalo, inicialo y verificá sus logs con <code class="inline">journalctl</code>.</p>
+      </div>
+    </section>
+
+    <hr class="mod-divider">
+
+    <!-- MOD 14 -->
+    <section class="module" id="mod14">
+      <div class="module-header">
+        <span class="module-number">MOD 14</span>
+        <div>
+          <div class="module-title">Seguridad en Linux</div>
+          <div class="module-subtitle">SELinux, hardening del sistema y GPG</div>
+        </div>
+      </div>
+      <div class="prose">
+        <p>La seguridad no es un add-on — es una mentalidad. Este módulo cubre las capas de seguridad que Linux ofrece por defecto y cómo configurarlas correctamente, más herramientas esenciales como GPG para firmar y cifrar.</p>
+      </div>
+
+      <h3 class="section-title">SELinux — la capa de seguridad obligatoria</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><span class="code-label">SELinux — entender y trabajar con él</span><button class="copy-btn">copiar</button></div>
+        <pre><code><span class="tok-comment"># Ver el estado de SELinux</span>
+<span class="tok-cmd">getenforce</span>            <span class="tok-out"># Enforcing / Permissive / Disabled</span>
+<span class="tok-cmd">sestatus</span>              <span class="tok-comment"># información detallada</span>
+
+<span class="tok-comment"># SELinux labels — cada objeto tiene un contexto</span>
+<span class="tok-cmd">ls</span> <span class="tok-flag">-Z</span> /var/www/html/   <span class="tok-comment"># ver contexto SELinux de archivos</span>
+<span class="tok-out">-rw-r--r--. root root system_u:object_r:httpd_sys_content_t:s0 index.html</span>
+<span class="tok-comment">#                                          ^^^^^^^^^^^^^^^^^^^^ el tipo es lo importante</span>
+
+<span class="tok-comment"># Ver procesos con su contexto</span>
+<span class="tok-cmd">ps</span> <span class="tok-flag">-eZ</span> | <span class="tok-cmd">grep</span> nginx
+
+<span class="tok-comment"># Problema clásico: copiaste archivos al directorio web pero nginx no los sirve</span>
+<span class="tok-comment"># El contexto SELinux está mal — usá restorecon para arreglarlo</span>
+<span class="tok-cmd">restorecon</span> <span class="tok-flag">-Rv</span> /var/www/html/
+
+<span class="tok-comment"># Cambiar contexto manualmente</span>
+<span class="tok-cmd">chcon</span> <span class="tok-flag">-t</span> httpd_sys_content_t /var/www/html/mi-archivo.html
+
+<span class="tok-comment"># Ver y buscar alertas de SELinux</span>
+<span class="tok-cmd">ausearch</span> <span class="tok-flag">-m</span> avc <span class="tok-flag">-ts</span> recent   <span class="tok-comment"># denials recientes</span>
+<span class="tok-cmd">journalctl</span> <span class="tok-flag">-t</span> setroubleshoot   <span class="tok-comment"># con sugerencias en plain text</span>
+
+<span class="tok-comment"># audit2allow — generar reglas desde los denials (último recurso)</span>
+<span class="tok-cmd">ausearch</span> <span class="tok-flag">-m</span> avc | <span class="tok-cmd">audit2allow</span> <span class="tok-flag">-M</span> mi_politica
+<span class="tok-cmd">semodule</span> <span class="tok-flag">-i</span> mi_politica.pp</code></pre>
+      </div>
+
+      <div class="callout bazzite">
+        <span class="callout-icon">⬡</span>
+        <div><strong>SELinux en Bazzite:</strong> Bazzite/Fedora tiene SELinux en modo <strong>Enforcing</strong> por defecto — y así debe quedarse. La respuesta correcta cuando SELinux bloquea algo no es desactivarlo sino entender por qué lo bloquea y arreglarlo correctamente con <code class="inline">restorecon</code> o una política custom.</div>
+      </div>
+
+      <h3 class="section-title">Hardening básico del sistema</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><span class="code-label">prácticas de seguridad esenciales</span><button class="copy-btn">copiar</button></div>
+        <pre><code><span class="tok-comment"># ── SSH HARDENING ──────────────────────────────────</span>
+<span class="tok-comment"># /etc/ssh/sshd_config — cambios recomendados</span>
+<span class="tok-out">PermitRootLogin no           # nunca SSH como root
+PasswordAuthentication no    # solo keys, no passwords
+PubkeyAuthentication yes
+Port 2222                    # cambiar puerto por defecto (obscurity, no security)
+MaxAuthTries 3
+ClientAliveInterval 300
+ClientAliveCountMax 2</span>
+
+<span class="tok-cmd">systemctl</span> restart sshd
+
+<span class="tok-comment"># ── FIREWALL con firewalld ──────────────────────────</span>
+<span class="tok-cmd">systemctl</span> enable --now firewalld
+
+<span class="tok-cmd">firewall-cmd</span> <span class="tok-flag">--list-all</span>                     <span class="tok-comment"># ver reglas actuales</span>
+<span class="tok-cmd">firewall-cmd</span> <span class="tok-flag">--add-service=ssh</span> <span class="tok-flag">--permanent</span>  <span class="tok-comment"># permitir SSH</span>
+<span class="tok-cmd">firewall-cmd</span> <span class="tok-flag">--add-port=8080/tcp</span> <span class="tok-flag">--permanent</span>
+<span class="tok-cmd">firewall-cmd</span> <span class="tok-flag">--remove-service=dhcpv6-client</span> <span class="tok-flag">--permanent</span>
+<span class="tok-cmd">firewall-cmd</span> <span class="tok-flag">--reload</span>                       <span class="tok-comment"># aplicar cambios</span>
+
+<span class="tok-comment"># ── ACTUALIZACIONES DE SEGURIDAD ───────────────────</span>
+<span class="tok-comment"># En Bazzite: rpm-ostree upgrade</span>
+<span class="tok-comment"># Habilitar actualizaciones automáticas</span>
+<span class="tok-cmd">systemctl</span> enable --now rpm-ostreed-automatic.timer
+
+<span class="tok-comment"># ── AUDITAR ARCHIVOS SUID/SGID ─────────────────────</span>
+<span class="tok-comment"># Los binarios SUID corren como root — revisarlos periódicamente</span>
+<span class="tok-cmd">find</span> / <span class="tok-flag">-perm</span> /4000 <span class="tok-flag">-type</span> f 2>/dev/null    <span class="tok-comment"># SUID</span>
+<span class="tok-cmd">find</span> / <span class="tok-flag">-perm</span> /2000 <span class="tok-flag">-type</span> f 2>/dev/null    <span class="tok-comment"># SGID</span></code></pre>
+      </div>
+
+      <h3 class="section-title">GPG — firmar y cifrar</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><span class="code-label">GPG — criptografía asimétrica en la terminal</span><button class="copy-btn">copiar</button></div>
+        <pre><code><span class="tok-comment"># Generar tu par de claves GPG</span>
+<span class="tok-cmd">gpg</span> <span class="tok-flag">--full-generate-key</span>
+<span class="tok-comment"># Elige: RSA 4096 o Ed25519, sin expiración (o 2 años)</span>
+
+<span class="tok-comment"># Ver tus claves</span>
+<span class="tok-cmd">gpg</span> <span class="tok-flag">--list-keys</span>           <span class="tok-comment"># claves públicas</span>
+<span class="tok-cmd">gpg</span> <span class="tok-flag">--list-secret-keys</span>    <span class="tok-comment"># claves privadas</span>
+
+<span class="tok-comment"># Exportar tu clave pública (para compartir)</span>
+<span class="tok-cmd">gpg</span> <span class="tok-flag">--export</span> <span class="tok-flag">--armor</span> tu@email.com > mi_clave_publica.asc
+
+<span class="tok-comment"># Cifrar un archivo para alguien (necesitás su clave pública)</span>
+<span class="tok-cmd">gpg</span> <span class="tok-flag">--encrypt</span> <span class="tok-flag">--recipient</span> destinatario@email.com archivo.txt
+<span class="tok-comment"># Genera archivo.txt.gpg</span>
+
+<span class="tok-comment"># Descifrar</span>
+<span class="tok-cmd">gpg</span> <span class="tok-flag">--decrypt</span> archivo.txt.gpg > archivo.txt
+
+<span class="tok-comment"># Firmar un archivo (prueba de autoría)</span>
+<span class="tok-cmd">gpg</span> <span class="tok-flag">--sign</span> archivo.txt              <span class="tok-comment"># firma binaria</span>
+<span class="tok-cmd">gpg</span> <span class="tok-flag">--clearsign</span> archivo.txt         <span class="tok-comment"># firma en texto plano</span>
+<span class="tok-cmd">gpg</span> <span class="tok-flag">--detach-sign</span> archivo.txt       <span class="tok-comment"># firma separada (.sig)</span>
+
+<span class="tok-comment"># Verificar firma</span>
+<span class="tok-cmd">gpg</span> <span class="tok-flag">--verify</span> archivo.txt.sig archivo.txt
+
+<span class="tok-comment"># Firmar commits de Git con GPG</span>
+<span class="tok-cmd">git</span> config <span class="tok-flag">--global</span> user.signingkey TU_KEY_ID
+<span class="tok-cmd">git</span> config <span class="tok-flag">--global</span> commit.gpgsign true
+<span class="tok-cmd">git</span> commit <span class="tok-flag">-S</span> <span class="tok-flag">-m</span> <span class="tok-string">"feat: commit firmado"</span></code></pre>
+      </div>
+
+      <div class="quiz" id="q14a">
+        <div class="quiz-title">Quiz — Módulo 14</div>
+        <div class="quiz-q">SELinux está bloqueando a nginx para servir archivos que copiaste a /var/www/html. ¿Cuál es la solución correcta?</div>
+        <div class="quiz-opts">
+          <button class="quiz-opt" onclick="answerQuiz('q14a',0,1,'Incorrecto. Poner SELinux en modo Permissive es ceder la seguridad que te da. Es equivalente a desactivarlo parcialmente. Solo es aceptable para diagnosticar, nunca como solución permanente.')">A) Poner SELinux en modo Permissive con <code>setenforce 0</code></button>
+          <button class="quiz-opt" onclick="answerQuiz('q14a',1,1,'Correcto. restorecon restaura el contexto SELinux correcto según las políticas del sistema. Los archivos que se copian (en lugar de moverse) heredan el contexto del directorio de origen, no del destino. restorecon -Rv /var/www/html/ les da el contexto httpd_sys_content_t que nginx necesita para leerlos.')">B) Correr <code>restorecon -Rv /var/www/html/</code> para restaurar el contexto SELinux correcto</button>
+          <button class="quiz-opt" onclick="answerQuiz('q14a',2,1,'Incorrecto. chmod 777 no tiene ningún efecto en los controles de SELinux. SELinux opera en una capa por encima de los permisos Unix tradicionales.')">C) Cambiar los permisos con <code>chmod 777 /var/www/html/</code></button>
+        </div>
+        <div class="quiz-feedback"></div>
+        <button class="quiz-reset">reintentar</button>
+      </div>
+
+      <div class="exercise">
+        <div class="exercise-label">Ejercicio práctico</div>
+        <p>Generá un par de claves GPG. Usala para firmar un archivo de texto y verificar la firma. Luego configurá Git para que firme automáticamente todos tus commits con esa clave. Verificá que GitHub reconoce la firma (necesitás subir tu clave pública a GitHub Settings → SSH and GPG keys).</p>
+      </div>
+    </section>
+
+    <hr class="mod-divider">
+
+    <!-- MOD 15 -->
+    <section class="module" id="mod15">
+      <div class="module-header">
+        <span class="module-number">MOD 15</span>
+        <div>
+          <div class="module-title">Performance y profiling</div>
+          <div class="module-subtitle">Diagnosticar y resolver cuellos de botella reales</div>
+        </div>
+      </div>
+      <div class="prose">
+        <p>Cuando algo va lento, necesitás medir antes de optimizar. Las herramientas de profiling de Linux son extraordinariamente potentes — te permiten ver qué hace tu aplicación a nivel de syscalls, CPU y memoria.</p>
+      </div>
+
+      <h3 class="section-title">Diagnóstico en tiempo real</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><span class="code-label">herramientas de monitoring esenciales</span><button class="copy-btn">copiar</button></div>
+        <pre><code><span class="tok-comment"># ── CPU ──────────────────────────────────────────────</span>
+<span class="tok-cmd">top</span>                        <span class="tok-comment"># clásico</span>
+<span class="tok-cmd">htop</span>                       <span class="tok-comment"># más amigable</span>
+<span class="tok-cmd">mpstat</span> 1                   <span class="tok-comment"># stats por CPU core cada 1 segundo</span>
+<span class="tok-cmd">sar</span> <span class="tok-flag">-u</span> 1 10               <span class="tok-comment"># 10 muestras de CPU cada 1s</span>
+
+<span class="tok-comment"># ── MEMORIA ──────────────────────────────────────────</span>
+<span class="tok-cmd">free</span> <span class="tok-flag">-h</span>                    <span class="tok-comment"># resumen de RAM y swap</span>
+<span class="tok-cmd">vmstat</span> 1                   <span class="tok-comment"># virtual memory stats</span>
+<span class="tok-cmd">cat</span> /proc/meminfo          <span class="tok-comment"># info detallada del kernel</span>
+
+<span class="tok-comment"># ── DISCO ────────────────────────────────────────────</span>
+<span class="tok-cmd">iostat</span> <span class="tok-flag">-xz</span> 1              <span class="tok-comment"># stats de I/O por dispositivo</span>
+<span class="tok-cmd">iotop</span>                      <span class="tok-comment"># qué proceso hace más I/O (como top pero para disco)</span>
+<span class="tok-cmd">df</span> <span class="tok-flag">-h</span>                      <span class="tok-comment"># espacio en disco</span>
+<span class="tok-cmd">du</span> <span class="tok-flag">-sh</span> /* 2>/dev/null | <span class="tok-cmd">sort</span> <span class="tok-flag">-rh</span> | <span class="tok-cmd">head</span> -20  <span class="tok-comment"># dónde está el espacio</span>
+
+<span class="tok-comment"># ── RED ──────────────────────────────────────────────</span>
+<span class="tok-cmd">nethogs</span>                    <span class="tok-comment"># tráfico de red por proceso</span>
+<span class="tok-cmd">iftop</span>                      <span class="tok-comment"># tráfico por conexión</span>
+<span class="tok-cmd">ss</span> <span class="tok-flag">-s</span>                      <span class="tok-comment"># resumen de sockets</span>
+<span class="tok-cmd">sar</span> <span class="tok-flag">-n DEV</span> 1               <span class="tok-comment"># stats de red por interfaz</span>
+
+<span class="tok-comment"># ── TODO EN UNO ──────────────────────────────────────</span>
+<span class="tok-cmd">dstat</span>                      <span class="tok-comment"># cpu, disco, red, memoria de una sola vista</span></code></pre>
+      </div>
+
+      <h3 class="section-title">strace — ver qué hace un proceso</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><span class="code-label">strace — interceptar syscalls</span><button class="copy-btn">copiar</button></div>
+        <pre><code><span class="tok-comment"># strace muestra todas las llamadas al sistema que hace un proceso</span>
+<span class="tok-comment"># Invaluable para debuggear aplicaciones que fallan silenciosamente</span>
+
+<span class="tok-comment"># Trazar un comando desde el inicio</span>
+<span class="tok-cmd">strace</span> ls /tmp
+
+<span class="tok-comment"># Solo errores (mucho menos ruido)</span>
+<span class="tok-cmd">strace</span> <span class="tok-flag">-e</span> trace=open,read,write <span class="tok-flag">-e</span> fault=ENOENT ls /tmp
+
+<span class="tok-comment"># Adjuntarse a un proceso que ya corre</span>
+<span class="tok-cmd">strace</span> <span class="tok-flag">-p</span> $(pgrep nginx | head -1)
+
+<span class="tok-comment"># Estadísticas de syscalls (qué consume más tiempo)</span>
+<span class="tok-cmd">strace</span> <span class="tok-flag">-c</span> python3 mi_script.py
+<span class="tok-out">% time     seconds  usecs/call     calls    syscall
+  54.23    0.021456         12      1800    read
+  30.11    0.011912         23       518    write
+  10.45    0.004133          4      1032    mmap
+  ...</span>
+
+<span class="tok-comment"># Ver solo accesos a archivos (clásico para debuggear "no encuentra el archivo")</span>
+<span class="tok-cmd">strace</span> <span class="tok-flag">-e</span> openat mi_programa 2>&1 | <span class="tok-cmd">grep</span> <span class="tok-flag">-i</span> error</code></pre>
+      </div>
+
+      <h3 class="section-title">perf — profiling de CPU</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><span class="code-label">perf — el profiler del kernel Linux</span><button class="copy-btn">copiar</button></div>
+        <pre><code><span class="tok-comment"># perf necesita permisos especiales o ajustar sysctl</span>
+<span class="tok-cmd">sudo</span> sysctl <span class="tok-flag">-w</span> kernel.perf_event_paranoid=1
+
+<span class="tok-comment"># Profiling básico de un comando</span>
+<span class="tok-cmd">perf</span> stat ls /tmp          <span class="tok-comment"># estadísticas de hardware counters</span>
+<span class="tok-out">Performance counter stats for 'ls /tmp':
+       0.45 msec task-clock        # CPU utilization
+          0 context-switches
+          0 cpu-migrations
+        123 page-faults
+    450,123 cycles
+    380,456 instructions          # IPC: 0.84</span>
+
+<span class="tok-comment"># Grabar un perfil de CPU (sampling)</span>
+<span class="tok-cmd">perf</span> record <span class="tok-flag">-g</span> python3 mi_script.py  <span class="tok-comment"># graba en perf.data</span>
+<span class="tok-cmd">perf</span> report                            <span class="tok-comment"># ver resultados interactivos</span>
+
+<span class="tok-comment"># Flame graph (visualización más intuitiva)</span>
+<span class="tok-cmd">perf</span> record <span class="tok-flag">-F 99</span> <span class="tok-flag">-g</span> <span class="tok-flag">-p</span> $(pgrep mi_app) <span class="tok-flag">--</span> sleep 30
+<span class="tok-cmd">perf</span> script | ./FlameGraph/stackcollapse-perf.pl | ./FlameGraph/flamegraph.pl > flame.svg</code></pre>
+      </div>
+
+      <div class="quiz" id="q15a">
+        <div class="quiz-title">Quiz — Módulo 15</div>
+        <div class="quiz-q">Tu aplicación falla con "file not found" pero el archivo existe. ¿Cuál es la herramienta correcta para diagnosticar qué archivo está buscando exactamente?</div>
+        <div class="quiz-opts">
+          <button class="quiz-opt" onclick="answerQuiz('q15a',0,0,'Correcto. strace intercepta todas las llamadas al sistema, incluyendo openat() que es la syscall que usa el kernel para abrir archivos. Con strace -e openat tu_programa podés ver exactamente qué rutas busca el programa, en qué orden, y cuáles fallan con ENOENT.')">A) <code>strace -e openat tu_programa</code> para ver qué archivos intenta abrir</button>
+          <button class="quiz-opt" onclick="answerQuiz('q15a',1,0,'Incorrecto. lsof muestra archivos que un proceso tiene abiertos en este momento, no los que intentó abrir y fallaron.')">B) <code>lsof -p PID</code> para ver los archivos abiertos por el proceso</button>
+          <button class="quiz-opt" onclick="answerQuiz('q15a',2,0,'Incorrecto. perf es un profiler de CPU y eventos de hardware. No es la herramienta adecuada para debuggear qué archivos busca una aplicación.')">C) <code>perf stat tu_programa</code> para ver el uso de recursos</button>
+        </div>
+        <div class="quiz-feedback"></div>
+        <button class="quiz-reset">reintentar</button>
+      </div>
+
+      <div class="quiz" id="q15b">
+        <div class="quiz-title">Quiz — Módulo 15</div>
+        <div class="quiz-q">¿Qué mide exactamente <code>iostat -xz 1</code> y cuándo lo usarías?</div>
+        <div class="quiz-opts">
+          <button class="quiz-opt" onclick="answerQuiz('q15b',0,1,'Incorrecto. iostat no mide latencia de red. Para eso usarías herramientas como ping, mtr o iftop.')">A) La latencia de red por interfaz, útil cuando hay pérdida de paquetes</button>
+          <button class="quiz-opt" onclick="answerQuiz('q15b',1,1,'Correcto. iostat -x muestra estadísticas extendidas de I/O por dispositivo de almacenamiento: lecturas/escrituras por segundo, KB/s, y crucialmente el %util (qué porcentaje del tiempo el dispositivo está ocupado). Un %util cercano al 100% indica que el disco es el cuello de botella. -z omite dispositivos sin actividad. Se usa cuando una app va lenta y sospechás del disco.')">B) Estadísticas de I/O de disco por dispositivo cada 1 segundo; útil cuando sospechás que el disco es el cuello de botella</button>
+          <button class="quiz-opt" onclick="answerQuiz('q15b',2,1,'Incorrecto. iostat no monitorea temperatura. Para eso usarías sensors o hddtemp.')">C) La temperatura del disco y velocidad de rotación de los HDDs</button>
+        </div>
+        <div class="quiz-feedback"></div>
+        <button class="quiz-reset">reintentar</button>
+      </div>
+
+      <div class="exercise">
+        <div class="exercise-label">Ejercicio práctico</div>
+        <p>Usá <code class="inline">strace -c</code> para perfilar un script Python que haga operaciones de lectura/escritura de archivos. Identificá cuál syscall consume más tiempo. Luego compará con una versión del script que use buffering. ¿Cuánto mejora el número de llamadas a <code class="inline">write</code>?</p>
+      </div>
+    </section>
+
+    <hr class="mod-divider">
+
+    <!-- MOD 16 -->
+    <section class="module" id="mod16">
+      <div class="module-header">
+        <span class="module-number">MOD 16</span>
+        <div>
+          <div class="module-title">CI/CD y automatización</div>
+          <div class="module-subtitle">Pipelines de deployment y Ansible para infraestructura</div>
+        </div>
+      </div>
+      <div class="prose">
+        <p>CI/CD convierte el deployment de una tarea manual propensa a errores en un proceso automatizado y reproducible. Este módulo cubre GitHub Actions para CI y Ansible para automatizar la configuración de servidores.</p>
+      </div>
+
+      <h3 class="section-title">GitHub Actions — CI/CD en el repo</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">yaml</span><span class="code-label">.github/workflows/ci.yml — pipeline completo</span><button class="copy-btn">copiar</button></div>
+        <pre><code>name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: testpass
+          POSTGRES_DB: testdb
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Linter
+        run: npm run lint
+
+      - name: Tests
+        run: npm test
+        env:
+          DATABASE_URL: postgres://postgres:testpass@localhost:5432/testdb
+
+      - name: Build
+        run: npm run build
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Deploy via SSH
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.PROD_HOST }}
+          username: deploy
+          key: ${{ secrets.PROD_SSH_KEY }}
+          script: |
+            cd /opt/mi-app
+            git pull origin main
+            npm ci --production
+            npm run build
+            systemctl restart mi-app</code></pre>
+      </div>
+
+      <h3 class="section-title">Ansible — configuración de servidores</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">yaml</span><span class="code-label">playbook.yml — configurar un servidor desde cero</span><button class="copy-btn">copiar</button></div>
+        <pre><code><span class="tok-comment"># inventory.ini</span>
+<span class="tok-out">[webservers]
+web1 ansible_host=203.0.113.10 ansible_user=ubuntu
+web2 ansible_host=203.0.113.11 ansible_user=ubuntu</span>
+
+<span class="tok-comment">---</span>
+<span class="tok-comment"># playbook.yml</span>
+- name: Configurar servidor web
+  hosts: webservers
+  become: yes   <span class="tok-comment"># sudo</span>
+
+  vars:
+    app_user: deploy
+    app_dir: /opt/mi-app
+    node_version: "20"
+
+  tasks:
+    - name: Actualizar apt cache
+      apt:
+        update_cache: yes
+        cache_valid_time: 3600
+
+    - name: Instalar paquetes necesarios
+      apt:
+        name:
+          - git
+          - nginx
+          - curl
+        state: present
+
+    - name: Crear usuario de deployment
+      user:
+        name: "{{ app_user }}"
+        shell: /bin/bash
+        create_home: yes
+
+    - name: Copiar config de nginx
+      template:
+        src: templates/nginx.conf.j2
+        dest: /etc/nginx/sites-available/mi-app
+      notify: Reload nginx
+
+    - name: Habilitar sitio nginx
+      file:
+        src: /etc/nginx/sites-available/mi-app
+        dest: /etc/nginx/sites-enabled/mi-app
+        state: link
+
+    - name: Copiar unit de systemd
+      template:
+        src: templates/mi-app.service.j2
+        dest: /etc/systemd/system/mi-app.service
+      notify: Restart mi-app
+
+    - name: Habilitar y arrancar servicio
+      systemd:
+        name: mi-app
+        enabled: yes
+        state: started
+        daemon_reload: yes
+
+  handlers:
+    - name: Reload nginx
+      systemd:
+        name: nginx
+        state: reloaded
+
+    - name: Restart mi-app
+      systemd:
+        name: mi-app
+        state: restarted</code></pre>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><span class="code-label">comandos de Ansible</span><button class="copy-btn">copiar</button></div>
+        <pre><code><span class="tok-comment"># Instalar Ansible (dentro de Distrobox o pip)</span>
+<span class="tok-cmd">pip</span> install ansible <span class="tok-flag">--break-system-packages</span>
+
+<span class="tok-comment"># Probar conectividad con todos los hosts</span>
+<span class="tok-cmd">ansible</span> all <span class="tok-flag">-i</span> inventory.ini <span class="tok-flag">-m</span> ping
+
+<span class="tok-comment"># Correr el playbook</span>
+<span class="tok-cmd">ansible-playbook</span> <span class="tok-flag">-i</span> inventory.ini playbook.yml
+
+<span class="tok-comment"># Dry run (ver qué haría sin aplicar)</span>
+<span class="tok-cmd">ansible-playbook</span> <span class="tok-flag">-i</span> inventory.ini playbook.yml <span class="tok-flag">--check</span>
+
+<span class="tok-comment"># Solo en hosts específicos</span>
+<span class="tok-cmd">ansible-playbook</span> <span class="tok-flag">-i</span> inventory.ini playbook.yml <span class="tok-flag">--limit</span> web1
+
+<span class="tok-comment"># Correr comandos ad-hoc sin playbook</span>
+<span class="tok-cmd">ansible</span> webservers <span class="tok-flag">-i</span> inventory.ini <span class="tok-flag">-m</span> shell <span class="tok-flag">-a</span> <span class="tok-string">"systemctl status nginx"</span></code></pre>
+      </div>
+
+      <div class="quiz" id="q16a">
+        <div class="quiz-title">Quiz — Módulo 16</div>
+        <div class="quiz-q">En un workflow de GitHub Actions, ¿qué garantiza el campo <code>needs: test</code> en el job de deploy?</div>
+        <div class="quiz-opts">
+          <button class="quiz-opt" onclick="answerQuiz('q16a',0,0,'Correcto. needs define dependencias entre jobs. El job deploy no va a correr hasta que el job test complete exitosamente. Si los tests fallan, el deploy no se ejecuta. Sin needs, ambos jobs correrían en paralelo simultáneamente.')">A) Que el job deploy solo corre si el job test completó exitosamente — si los tests fallan, no hay deploy</button>
+          <button class="quiz-opt" onclick="answerQuiz('q16a',1,0,'Incorrecto. needs no tiene nada que ver con dependencias de npm o librerías. Es una directiva de orquestación de jobs.')">B) Que las dependencias de npm del job test estén disponibles en el job deploy</button>
+          <button class="quiz-opt" onclick="answerQuiz('q16a',2,0,'Incorrecto. needs especifica dependencias de éxito, no solo orden de inicio. Si test falla, deploy no corre.')">C) Que el job deploy espere a que test inicie, pero pueden correr en paralelo</button>
+        </div>
+        <div class="quiz-feedback"></div>
+        <button class="quiz-reset">reintentar</button>
+      </div>
+
+      <div class="exercise">
+        <div class="exercise-label">Ejercicio práctico</div>
+        <p>Creá un workflow de GitHub Actions para un proyecto propio (o de prueba) que: (1) corra linter y tests en cada PR, (2) buildee una imagen Docker y la suba a GitHub Container Registry en cada push a main, (3) use cache de capas Docker para acelerar builds posteriores.</p>
+      </div>
+    </section>
+
+    <div class="lesson-nav">
+      <a href="fase3.html">
+        <div class="nav-dir">← fase anterior</div>
+        <div class="nav-title">Fase 3: Linux para desarrollo</div>
+      </a>
+      <a href="fase5.html" class="next">
+        <div class="nav-dir">siguiente fase →</div>
+        <div class="nav-title">Fase 5: Hyprland y entorno custom</div>
+      </a>
+    </div>
+  </main>
+</div>
+<script src="assets/course.js"></script>
+<script>
+function answerQuiz(id,chosen,correct,explanation){
+  const quiz=document.getElementById(id);
+  const opts=quiz.querySelectorAll('.quiz-opt');
+  const feedback=quiz.querySelector('.quiz-feedback');
+  opts.forEach(o=>o.disabled=true);
+  opts[chosen].classList.add(chosen===correct?'correct':'wrong');
+  if(chosen!==correct)opts[correct].classList.add('correct');
+  feedback.className='quiz-feedback show '+(chosen===correct?'ok':'fail');
+  feedback.textContent=(chosen===correct?'✓ Correcto. ':'✗ Incorrecto. ')+explanation;
+  document.querySelectorAll('.quiz-reset').forEach(btn=>{
+    btn.onclick=()=>{
+      const q=btn.closest('.quiz');
+      q.querySelectorAll('.quiz-opt').forEach(o=>{o.disabled=false;o.classList.remove('correct','wrong');});
+      q.querySelector('.quiz-feedback').className='quiz-feedback';
+    };
+  });
+  let cnt=0;
+  document.querySelectorAll('.quiz').forEach(q=>{if(q.querySelector('.quiz-opt[disabled]'))cnt++;});
+  const total=document.querySelectorAll('.quiz').length;
+  const bar=document.querySelector('.progress-fill');
+  if(bar)bar.style.width=Math.round((cnt/total)*100)+'%';
+  const label=document.querySelector('.sidebar .progress-bar + div');
+  if(label)label.textContent=cnt+' / '+total+' quizzes';
+}
+</script>
+</body>
+</html>

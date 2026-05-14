@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fase 3 — Linux para desarrollo · Linux Curso</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,700;1,400&family=Syne:wght@400;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<nav class="topnav">
+  <a href="index.html" class="topnav-logo">linux<span>.curso</span></a>
+  <div class="topnav-links">
+    <a href="fase0.html">Fase 0</a>
+    <a href="fase1.html">Fase 1</a>
+    <a href="fase2.html">Fase 2</a>
+    <a href="fase3.html" class="active">Fase 3</a>
+    <a href="fase4.html">Fase 4</a>
+    <a href="fase5.html">Fase 5</a>
+  </div>
+  <a href="index.html" class="topnav-home">← Inicio</a>
+</nav>
+<div class="page-wrap">
+  <aside class="sidebar">
+    <div class="sidebar-section">Fase 3</div>
+    <a href="#mod09" class="active"><span class="mod-num">09</span>Git avanzado</a>
+    <a href="#mod10"><span class="mod-num">10</span>Docker y containers</a>
+    <a href="#mod11"><span class="mod-num">11</span>Networking</a>
+    <a href="#mod12"><span class="mod-num">12</span>Dev environment</a>
+    <div class="sidebar-section">Progreso</div>
+    <div style="padding:0 1rem 1rem">
+      <div class="progress-bar"><div class="progress-fill" style="width:0%"></div></div>
+      <div style="font-size:11px;color:var(--muted);font-family:var(--mono)">0 / 8 quizzes</div>
+    </div>
+  </aside>
+  <main class="content">
+    <div class="phase-hero">
+      <div class="phase-tag">● Fase 3 · Semanas 7–9</div>
+      <h1 class="phase-title">Linux para <span>desarrollo</span></h1>
+      <p class="phase-desc">Con la base sólida de las fases anteriores, ahora armás el entorno de desarrollo profesional: Git avanzado para workflows reales, Docker para aislar entornos, SSH como herramienta de trabajo y dotfiles para reproducir tu setup en cualquier máquina.</p>
+      <div class="phase-meta">
+        <div class="phase-meta-item">📅 <strong>3 semanas</strong> estimadas</div>
+        <div class="phase-meta-item">📦 <strong>4 módulos</strong></div>
+        <div class="phase-meta-item">🧪 <strong>8 quizzes</strong></div>
+      </div>
+    </div>
+
+    <!-- MOD 09 -->
+    <section class="module" id="mod09">
+      <div class="module-header">
+        <span class="module-number">MOD 09</span>
+        <div>
+          <div class="module-title">Git avanzado</div>
+          <div class="module-subtitle">Hooks, rebase interactivo, worktrees y SSH keys</div>
+        </div>
+      </div>
+      <div class="prose"><p>Git en la terminal de Linux es donde realmente brilla — sin interfaces gráficas lentas, con acceso a todo el poder de Git. Este módulo cubre lo que separa a alguien que "usa Git" de alguien que "domina Git".</p>
+      <p>Antes de entrar al Git avanzado, hay que tener los fundamentos claros. Si ya sabés lo básico, podés saltearte hasta "Rebase interactivo". Si alguna vez te preguntaste "¿qué hace realmente <code>git add</code>?", leé esto primero.</p></div>
+
+      <h3 class="section-title">Git desde cero — los comandos que usás todos los días</h3>
+
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><span class="code-label">Iniciar un repositorio y el flujo básico</span><button class="copy-btn">copiar</button></div>
+        <pre><code><span class="tok-comment"># Crear un repositorio nuevo</span>
+<span class="tok-cmd">git</span> init                          <span class="tok-comment"># crea .git/ en el directorio actual</span>
+<span class="tok-cmd">git</span> init nombre-proyecto           <span class="tok-comment"># crea directorio + .git/</span>
+
+<span class="tok-comment"># Clonar uno existente</span>
+<span class="tok-cmd">git</span> clone https://github.com/user/repo.git
+<span class="tok-cmd">git</span> clone git@github.com:user/repo.git    <span class="tok-comment"># por SSH (más rápido)</span>
+
+<span class="tok-comment"># Ver estado del working tree</span>
+<span class="tok-cmd">git</span> status                        <span class="tok-comment"># resumen: staged, unstaged, untracked</span>
+<span class="tok-cmd">git</span> status <span class="tok-flag">-s</span>                     <span class="tok-comment"># versión corta (más útil)</span>
+
+<span class="tok-comment"># Ver diferencias</span>
+<span class="tok-cmd">git</span> diff                          <span class="tok-comment"># cambios unstaged (aún no en stage)</span>
+<span class="tok-cmd">git</span> diff <span class="tok-flag">--staged</span>                 <span class="tok-comment"># cambios staged (lo que se va a commitear)</span>
+<span class="tok-cmd">git</span> diff HEAD                     <span class="tok-comment"># todos los cambios desde el último commit</span></code></pre>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><span class="code-label">Staging area — entender qué es git add</span><button class="copy-btn">copiar</button></div>
+        <pre><code><span class="tok-comment"># El flujo: Working Tree → Staging Area → Repositorio</span>
+<span class="tok-comment"># git add mueve cambios al "staging area" (índice)</span>
+<span class="tok-comment"># git commit graba lo que hay en staging al historial</span>
+
+<span class="tok-cmd">git</span> add archivo.txt               <span class="tok-comment"># agregar un archivo específico</span>
+<span class="tok-cmd">git</span> add src/                      <span class="tok-comment"># agregar todo un directorio</span>
+<span class="tok-cmd">git</span> add <span class="tok-flag">-p</span>                        <span class="tok-comment"># modo interactivo: elegir qué líneas agregar</span>
+<span class="tok-cmd">git</span> add <span class="tok-flag">-A</span>                        <span class="tok-comment"># todos los cambios (con cuidado)</span>
+
+<span class="tok-comment"># Sacar algo del staging sin perder el cambio</span>
+<span class="tok-cmd">git</span> restore <span class="tok-flag">--staged</span> archivo.txt  <span class="tok-comment"># quitar del stage pero mantener en disco</span>
+
+<span class="tok-comment"># Commitear</span>
+<span class="tok-cmd">git</span> commit <span class="tok-flag">-m</span> <span class="tok-string">"feat: descripción del cambio"</span>
+<span class="tok-cmd">git</span> commit <span class="tok-flag">-am</span> <span class="tok-string">"fix: ..."</span>          <span class="tok-comment"># add + commit de archivos ya tracked</span></code></pre>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><span class="code-label">Historial y navegación</span><button class="copy-btn">copiar</button></div>
+        <pre><code><span class="tok-comment"># Ver historial de commits</span>
+<span class="tok-cmd">git</span> log                           <span class="tok-comment"># historial completo (q para salir)</span>
+<span class="tok-cmd">git</span> log <span class="tok-flag">--oneline</span>                 <span class="tok-comment"># una línea por commit</span>
+<span class="tok-cmd">git</span> log <span class="tok-flag">--oneline --graph --all</span>   <span class="tok-comment"># árbol de ramas visual</span>
+<span class="tok-cmd">git</span> log <span class="tok-flag">-5</span>                        <span class="tok-comment"># últimos 5 commits</span>
+<span class="tok-cmd">git</span> log <span class="tok-flag">--author="nombre"</span>          <span class="tok-comment"># commits de una persona</span>
+<span class="tok-cmd">git</span> log <span class="tok-string">-- archivo.txt</span>            <span class="tok-comment"># historial de un archivo</span>
+
+<span class="tok-comment"># Quién cambió qué línea</span>
+<span class="tok-cmd">git</span> blame archivo.txt             <span class="tok-comment"># anotado por commit/autor</span></code></pre>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><span class="code-label">Ramas — crear, cambiar, fusionar</span><button class="copy-btn">copiar</button></div>
+        <pre><code><span class="tok-comment"># Crear y cambiar ramas</span>
+<span class="tok-cmd">git</span> branch                        <span class="tok-comment"># listar ramas locales</span>
+<span class="tok-cmd">git</span> branch <span class="tok-flag">-a</span>                     <span class="tok-comment"># listar todas (locales + remotas)</span>
+<span class="tok-cmd">git</span> branch feature/login          <span class="tok-comment"># crear rama</span>
+<span class="tok-cmd">git</span> switch feature/login          <span class="tok-comment"># cambiar a rama (moderno)</span>
+<span class="tok-cmd">git</span> switch <span class="tok-flag">-c</span> feature/login       <span class="tok-comment"># crear + cambiar en un paso</span>
+<span class="tok-cmd">git</span> branch <span class="tok-flag">-d</span> feature/login       <span class="tok-comment"># borrar rama (safe: falla si no mergeada)</span>
+<span class="tok-cmd">git</span> branch <span class="tok-flag">-D</span> feature/login       <span class="tok-comment"># borrar forzado</span>
+
+<span class="tok-comment"># Fusionar ramas</span>
+<span class="tok-cmd">git</span> merge feature/login           <span class="tok-comment"># merge desde la rama actual</span>
+<span class="tok-cmd">git</span> merge <span class="tok-flag">--no-ff</span> feature/login   <span class="tok-comment"># siempre crear commit de merge</span></code></pre>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><span class="code-label">Remotos — push, pull, fetch</span><button class="copy-btn">copiar</button></div>
+        <pre><code><span class="tok-comment"># Ver remotos configurados</span>
+<span class="tok-cmd">git</span> remote <span class="tok-flag">-v</span>                     <span class="tok-comment"># listar con URLs</span>
+<span class="tok-cmd">git</span> remote add origin git@github.com:user/repo.git
+
+<span class="tok-comment"># Subir cambios</span>
+<span class="tok-cmd">git</span> push origin main              <span class="tok-comment"># push explícito</span>
+<span class="tok-cmd">git</span> push <span class="tok-flag">-u</span> origin feature/login  <span class="tok-comment"># push + configurar tracking</span>
+<span class="tok-cmd">git</span> push                          <span class="tok-comment"># push al remoto configurado (una vez con -u)</span>
+
+<span class="tok-comment"># Bajar cambios</span>
+<span class="tok-cmd">git</span> fetch                         <span class="tok-comment"># descargar sin aplicar</span>
+<span class="tok-cmd">git</span> pull                          <span class="tok-comment"># fetch + merge (o rebase si configurado)</span>
+<span class="tok-cmd">git</span> pull <span class="tok-flag">--rebase</span>                 <span class="tok-comment"># fetch + rebase (historial más limpio)</span>
+
+<span class="tok-comment"># Guardar trabajo sin commitear</span>
+<span class="tok-cmd">git</span> stash                         <span class="tok-comment"># guardar en stash temporal</span>
+<span class="tok-cmd">git</span> stash pop                     <span class="tok-comment"># recuperar el último stash</span>
+<span class="tok-cmd">git</span> stash list                    <span class="tok-comment"># ver todos los stashes</span></code></pre>
+      </div>
+
+      <div class="info-box">
+        <strong>fetch vs pull</strong><br>
+        <code>git fetch</code> descarga los cambios del remoto pero <em>no</em> los aplica a tu rama actual. Podés ver qué cambió con <code>git log origin/main..HEAD</code> o <code>git diff origin/main</code> antes de decidir si querés incorporarlos. <code>git pull</code> hace fetch + merge en un solo paso — conveniente pero más difícil de controlar si hay conflictos. En proyectos colaborativos, el flujo <code>git fetch</code> → revisar → <code>git merge</code> (o <code>git rebase</code>) es más seguro.
+      </div>
+
+      <h3 class="section-title">Rebase interactivo — reescribir la historia</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><span class="code-label">git rebase -i — limpiar commits antes de hacer PR</span><button class="copy-btn">copiar</button></div>
+        <pre><code><span class="tok-comment"># Rebase interactivo de los últimos 5 commits</span>
+<span class="tok-cmd">git</span> rebase <span class="tok-flag">-i</span> HEAD~5
+
+<span class="tok-comment"># Esto abre el editor con algo así:</span>
+<span class="tok-out">pick a1b2c3d feat: agregar login
+pick b2c3d4e fix: typo en login
+pick c3d4e5f wip: guardando antes de almorzar
+pick d4e5f6g feat: agregar logout
+pick e5f6g7h fix: revisar token nulo</span>
+
+<span class="tok-comment"># Comandos disponibles:</span>
+<span class="tok-out">pick   — usar el commit tal cual
+reword — cambiar solo el mensaje
+edit   — pausar para hacer cambios
+squash — fusionar con el commit anterior
+fixup  — fusionar silenciosamente (sin mensaje)
+drop   — eliminar el commit</span>
+
+<span class="tok-comment"># Ejemplo: squash commits de WIP y fix en uno limpio</span>
+<span class="tok-out">pick a1b2c3d feat: agregar login
+fixup b2c3d4e fix: typo en login
+drop c3d4e5f wip: guardando antes de almorzar
+pick d4e5f6g feat: agregar logout
+fixup e5f6g7h fix: revisar token nulo</span>
+
+<span class="tok-comment"># Rebase sobre main (actualizar rama con los últimos cambios)</span>
+<span class="tok-cmd">git</span> fetch origin
+<span class="tok-cmd">git</span> rebase origin/main
+
+<span class="tok-comment"># Si hay conflictos durante el rebase</span>
+<span class="tok-comment"># 1. Resolver el conflicto en el archivo</span>
+<span class="tok-cmd">git</span> add archivo_resuelto
+<span class="tok-cmd">git</span> rebase <span class="tok-flag">--continue</span>    <span class="tok-comment"># continuar</span>
+<span class="tok-comment"># o</span>
+<span class="tok-cmd">git</span> rebase <span class="tok-flag">--abort</span>       <span class="tok-comment"># cancelar todo</span></code></pre>
+      </div>
+
+      <h3 class="section-title">Git Hooks — automatizar en cada commit</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><span class="code-label">hooks — código que corre automáticamente</span><button class="copy-btn">copiar</button></div>
+        <pre><code><span class="tok-comment"># Los hooks viven en .git/hooks/ del repo</span>
+<span class="tok-cmd">ls</span> .git/hooks/
+<span class="tok-out">pre-commit  commit-msg  pre-push  post-merge  post-checkout</span>
+
+<span class="tok-comment"># Hook pre-commit: correr tests y linter antes de cada commit</span>
+<span class="tok-cmd">cat</span> > .git/hooks/pre-commit <span class="tok-string"><<'EOF'</span>
+#!/usr/bin/env bash
+set -e
+
+echo "Corriendo linter..."
+npm run lint --silent
+
+echo "Corriendo tests..."
+npm test --silent
+
+echo "✓ Todo bien, commiteando..."
+<span class="tok-string">EOF</span>
+<span class="tok-cmd">chmod</span> +x .git/hooks/pre-commit
+
+<span class="tok-comment"># Hook commit-msg: validar formato del mensaje</span>
+<span class="tok-cmd">cat</span> > .git/hooks/commit-msg <span class="tok-string"><<'EOF'</span>
+#!/usr/bin/env bash
+MSG=$(cat "$1")
+PATTERN="^(feat|fix|docs|style|refactor|test|chore)(\(.+\))?: .+"
+if ! echo "$MSG" | grep -qE "$PATTERN"; then
+  echo "ERROR: el commit no sigue Conventional Commits"
+  echo "Ejemplo: feat(auth): agregar login con Google"
+  exit 1
+fi
+<span class="tok-string">EOF</span>
+<span class="tok-cmd">chmod</span> +x .git/hooks/commit-msg
+
+<span class="tok-comment"># Para compartir hooks entre el equipo: usar husky o</span>
+<span class="tok-comment"># guardarlos en scripts/ y configurar core.hooksPath</span>
+<span class="tok-cmd">git</span> config core.hooksPath scripts/hooks</code></pre>
+      </div>
+
+      <h3 class="section-title">Worktrees y cherry-pick</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><span class="code-label">worktrees y técnicas avanzadas</span><button class="copy-btn">copiar</button></div>
+        <pre><code><span class="tok-comment"># Git worktrees — tener múltiples ramas en múltiples directorios</span>
+<span class="tok-comment"># Útil para trabajar en un hotfix sin stashear tu trabajo actual</span>
+<span class="tok-cmd">git</span> worktree add ../hotfix-auth hotfix/auth-bug
+<span class="tok-cmd">cd</span> ../hotfix-auth   <span class="tok-comment"># directorio con la rama hotfix/auth-bug</span>
+<span class="tok-comment"># hacer el fix, commit, PR...</span>
+<span class="tok-cmd">cd</span> -               <span class="tok-comment"># volver a tu trabajo principal</span>
+<span class="tok-cmd">git</span> worktree list
+<span class="tok-cmd">git</span> worktree remove ../hotfix-auth
+
+<span class="tok-comment"># cherry-pick — traer un commit específico a otra rama</span>
+<span class="tok-cmd">git</span> log <span class="tok-flag">--oneline</span> main   <span class="tok-comment"># ver commits de main</span>
+<span class="tok-cmd">git</span> cherry-pick a1b2c3d   <span class="tok-comment"># traer ese commit a la rama actual</span>
+<span class="tok-cmd">git</span> cherry-pick a1b2c3d..e5f6g7h  <span class="tok-comment"># rango de commits</span>
+
+<span class="tok-comment"># git reflog — el salvavidas definitivo</span>
+<span class="tok-comment"># Si hiciste git reset --hard y perdiste commits:</span>
+<span class="tok-cmd">git</span> reflog              <span class="tok-comment"># historial de todo lo que git hizo</span>
+<span class="tok-cmd">git</span> reset <span class="tok-flag">--hard</span> HEAD@{3}  <span class="tok-comment"># volver 3 pasos atrás en el reflog</span>
+
+<span class="tok-comment"># git stash avanzado</span>
+<span class="tok-cmd">git</span> stash push <span class="tok-flag">-m</span> <span class="tok-string">"wip: feature login"</span>  <span class="tok-comment"># stash con nombre</span>
+<span class="tok-cmd">git</span> stash list                             <span class="tok-comment"># ver todos los stashes</span>
+<span class="tok-cmd">git</span> stash pop stash@{2}                    <span class="tok-comment"># aplicar stash específico</span>
+<span class="tok-cmd">git</span> stash branch feature/login stash@{1}   <span class="tok-comment"># crear rama desde stash</span></code></pre>
+      </div>
+
+      <div class="quiz" id="q09a">
+        <div class="quiz-title">Quiz — Módulo 09</div>
+        <div class="quiz-q">Cometiste un <code>git reset --hard HEAD~3</code> por error y perdiste 3 commits. ¿Cómo los recuperás?</div>
+        <div class="quiz-opts">
+          <button class="quiz-opt" onclick="answerQuiz('q09a',0,1,'Incorrecto. git revert crea nuevos commits que revierten cambios, pero no recupera commits perdidos por un reset --hard.')">A) <code>git revert HEAD~3</code></button>
+          <button class="quiz-opt" onclick="answerQuiz('q09a',1,1,'Correcto. git reflog muestra el historial completo de dónde estuvo HEAD, incluyendo commits "perdidos". Podés ver el hash del estado anterior al reset y hacer git reset --hard {hash} o git checkout {hash} para recuperarlos.')">B) <code>git reflog</code> para encontrar el hash, luego <code>git reset --hard {hash}</code></button>
+          <button class="quiz-opt" onclick="answerQuiz('q09a',2,1,'Incorrecto. git log solo muestra el historial de la rama actual. Los commits perdidos por reset --hard no aparecen en git log, pero sí en git reflog.')">C) <code>git log --all</code> y buscar los commits perdidos</button>
+        </div>
+        <div class="quiz-feedback"></div>
+        <button class="quiz-reset">reintentar</button>
+      </div>
+
+      <div class="exercise">
+        <div class="exercise-label">Ejercicio práctico</div>
+        <p>En un repo de prueba, creá 5 commits con mensajes tipo "wip: guardando" y "fix: typo". Usá <code class="inline">git rebase -i HEAD~5</code> para reorganizarlos en 2 commits limpios con mensajes en formato Conventional Commits. Luego creá un hook <code class="inline">commit-msg</code> que rechace commits que no sigan el formato.</p>
+      </div>
+    </section>
+
+    <hr class="mod-divider">
+
+    <!-- MOD 10 -->
+    <section class="module" id="mod10">
+      <div class="module-header">
+        <span class="module-number">MOD 10</span>
+        <div>
+          <div class="module-title">Docker y containers en Linux</div>
+          <div class="module-subtitle">Entornos reproducibles y aislados para desarrollo</div>
+        </div>
+      </div>
+      <div class="prose"><p>Docker en Linux es donde los containers viven nativamente — sin capas de virtualización como en Mac o Windows. Entender cómo funcionan a nivel del kernel te da ventaja para debuggear problemas y optimizar builds.</p></div>
+
+      <div class="callout bazzite">
+        <span class="callout-icon">⬡</span>
+        <div><strong>Docker en Bazzite:</strong> Instalá Docker Engine dentro de un contenedor Distrobox, o usá Podman que viene pre-instalado y es compatible con la CLI de Docker. <code class="inline">alias docker=podman</code> y listo.</div>
+      </div>
+
+      <h3 class="section-title">Conceptos fundamentales</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><span class="code-label">docker — comandos esenciales</span><button class="copy-btn">copiar</button></div>
+        <pre><code><span class="tok-comment"># Imágenes — la plantilla de solo lectura</span>
+<span class="tok-cmd">docker</span> pull ubuntu:24.04          <span class="tok-comment"># descargar imagen</span>
+<span class="tok-cmd">docker</span> images                     <span class="tok-comment"># listar imágenes locales</span>
+<span class="tok-cmd">docker</span> rmi ubuntu:24.04           <span class="tok-comment"># eliminar imagen</span>
+<span class="tok-cmd">docker</span> build <span class="tok-flag">-t</span> mi-app:1.0 .      <span class="tok-comment"># construir desde Dockerfile</span>
+
+<span class="tok-comment"># Containers — instancias en ejecución de una imagen</span>
+<span class="tok-cmd">docker</span> run ubuntu:24.04 bash      <span class="tok-comment"># crear y correr</span>
+<span class="tok-cmd">docker</span> run <span class="tok-flag">-it</span> ubuntu:24.04 bash  <span class="tok-comment"># interactivo + tty</span>
+<span class="tok-cmd">docker</span> run <span class="tok-flag">-d</span> nginx               <span class="tok-comment"># en background (detached)</span>
+<span class="tok-cmd">docker</span> run <span class="tok-flag">-d</span> <span class="tok-flag">-p 8080:80</span> nginx    <span class="tok-comment"># mapear puerto host:container</span>
+<span class="tok-cmd">docker</span> run <span class="tok-flag">-v</span> /host/dir:/app nginx <span class="tok-comment"># montar volumen</span>
+<span class="tok-cmd">docker</span> run <span class="tok-flag">--rm</span> ubuntu:24.04 ls    <span class="tok-comment"># eliminar al terminar</span>
+<span class="tok-cmd">docker</span> run <span class="tok-flag">--name mi-nginx</span> nginx   <span class="tok-comment"># nombre custom</span>
+<span class="tok-cmd">docker</span> run <span class="tok-flag">-e DB_URL=postgres://...</span> mi-app  <span class="tok-comment"># variables de entorno</span>
+
+<span class="tok-comment"># Gestionar containers</span>
+<span class="tok-cmd">docker</span> ps                         <span class="tok-comment"># containers corriendo</span>
+<span class="tok-cmd">docker</span> ps <span class="tok-flag">-a</span>                      <span class="tok-comment"># todos (incluye detenidos)</span>
+<span class="tok-cmd">docker</span> stop mi-nginx              <span class="tok-comment"># detener (SIGTERM)</span>
+<span class="tok-cmd">docker</span> kill mi-nginx              <span class="tok-comment"># forzar (SIGKILL)</span>
+<span class="tok-cmd">docker</span> rm mi-nginx                <span class="tok-comment"># eliminar container</span>
+<span class="tok-cmd">docker</span> exec <span class="tok-flag">-it</span> mi-nginx bash     <span class="tok-comment"># shell dentro de container corriendo</span>
+<span class="tok-cmd">docker</span> logs <span class="tok-flag">-f</span> mi-nginx           <span class="tok-comment"># ver logs en tiempo real</span>
+<span class="tok-cmd">docker</span> inspect mi-nginx           <span class="tok-comment"># info detallada en JSON</span></code></pre>
+      </div>
+
+      <h3 class="section-title">Dockerfile — construir imágenes propias</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">dockerfile</span><span class="code-label">Dockerfile para una app Node.js</span><button class="copy-btn">copiar</button></div>
+        <pre><code><span class="tok-comment"># Multi-stage build — imagen de producción pequeña y segura</span>
+
+<span class="tok-comment"># Etapa 1: build</span>
+<span class="tok-section">FROM</span> node:20-alpine AS builder
+<span class="tok-section">WORKDIR</span> /app
+
+<span class="tok-comment"># Copiar package files primero (cache de capas)</span>
+<span class="tok-section">COPY</span> package*.json ./
+<span class="tok-section">RUN</span> npm ci --only=production
+
+<span class="tok-comment"># Luego el código fuente</span>
+<span class="tok-section">COPY</span> . .
+<span class="tok-section">RUN</span> npm run build
+
+<span class="tok-comment"># Etapa 2: imagen de producción mínima</span>
+<span class="tok-section">FROM</span> node:20-alpine AS production
+<span class="tok-section">WORKDIR</span> /app
+
+<span class="tok-comment"># Usuario sin privilegios (buena práctica de seguridad)</span>
+<span class="tok-section">RUN</span> addgroup -S appgroup && adduser -S appuser -G appgroup
+<span class="tok-section">USER</span> appuser
+
+<span class="tok-comment"># Solo lo necesario para producción</span>
+<span class="tok-section">COPY</span> --from=builder /app/dist ./dist
+<span class="tok-section">COPY</span> --from=builder /app/node_modules ./node_modules
+
+<span class="tok-section">EXPOSE</span> 3000
+<span class="tok-section">HEALTHCHECK</span> --interval=30s CMD wget -qO- http://localhost:3000/health || exit 1
+<span class="tok-section">CMD</span> ["node", "dist/index.js"]</code></pre>
+      </div>
+
+      <h3 class="section-title">Docker Compose — orquestar múltiples servicios</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">yaml</span><span class="code-label">compose.yml — stack completo de desarrollo</span><button class="copy-btn">copiar</button></div>
+        <pre><code>services:
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      - DATABASE_URL=postgres://user:pass@db:5432/mydb
+      - REDIS_URL=redis://cache:6379
+    volumes:
+      - .:/app           <span class="tok-comment"># hot reload en desarrollo</span>
+      - /app/node_modules
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: mydb
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: pass
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "user"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  cache:
+    image: redis:7-alpine
+    volumes:
+      - redis_data:/data
+
+volumes:
+  postgres_data:
+  redis_data:</code></pre>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><span class="code-label">comandos de docker compose</span><button class="copy-btn">copiar</button></div>
+        <pre><code><span class="tok-cmd">docker</span> compose up <span class="tok-flag">-d</span>          <span class="tok-comment"># levantar todo en background</span>
+<span class="tok-cmd">docker</span> compose up <span class="tok-flag">--build</span>      <span class="tok-comment"># reconstruir imágenes y levantar</span>
+<span class="tok-cmd">docker</span> compose logs <span class="tok-flag">-f</span> app    <span class="tok-comment"># logs del servicio app</span>
+<span class="tok-cmd">docker</span> compose exec app bash    <span class="tok-comment"># shell en el container app</span>
+<span class="tok-cmd">docker</span> compose down             <span class="tok-comment"># detener y eliminar containers</span>
+<span class="tok-cmd">docker</span> compose down <span class="tok-flag">-v</span>         <span class="tok-comment"># + eliminar volúmenes</span>
+<span class="tok-cmd">docker</span> compose ps               <span class="tok-comment"># estado de los servicios</span></code></pre>
+      </div>
+
+      <div class="quiz" id="q10a">
+        <div class="quiz-title">Quiz — Módulo 10</div>
+        <div class="quiz-q">¿Por qué en un Dockerfile se copian los archivos <code>package.json</code> y se instalan dependencias ANTES de copiar el código fuente?</div>
+        <div class="quiz-opts">
+          <button class="quiz-opt" onclick="answerQuiz('q10a',0,0,'Correcto. Docker cachea las capas. Si copiás package.json y hacés npm install primero, esa capa se reutiliza en builds posteriores mientras package.json no cambie. Si copiás todo el código primero, cualquier cambio en cualquier archivo invalida el cache de npm install, forzando reinstalar todas las dependencias en cada build.')">A) Para aprovechar el cache de capas de Docker — las dependencias cambian menos que el código y así se reutiliza ese caché</button>
+          <button class="quiz-opt" onclick="answerQuiz('q10a',1,0,'Incorrecto. El orden de COPY en el Dockerfile no tiene efecto en los permisos de los archivos.')">B) Por razones de seguridad — el código fuente debe tener permisos distintos a las dependencias</button>
+          <button class="quiz-opt" onclick="answerQuiz('q10a',2,0,'Incorrecto. npm install puede correr en cualquier momento siempre que tenga los archivos de dependencias. No tiene ningún requisito de estar antes o después del código.')">C) Porque npm install requiere que el directorio esté vacío antes de correr</button>
+        </div>
+        <div class="quiz-feedback"></div>
+        <button class="quiz-reset">reintentar</button>
+      </div>
+
+      <div class="exercise">
+        <div class="exercise-label">Ejercicio práctico</div>
+        <p>Creá un <code class="inline">compose.yml</code> con una app simple (puede ser un script Python con Flask) y una base de datos PostgreSQL. La app debe conectarse a la base de datos y responder <code class="inline">/health</code> con un 200. Implementá el healthcheck en el servicio de Postgres y el <code class="inline">depends_on</code> con condición.</p>
+      </div>
+    </section>
+
+    <hr class="mod-divider">
+
+    <!-- MOD 11 -->
+    <section class="module" id="mod11">
+      <div class="module-header">
+        <span class="module-number">MOD 11</span>
+        <div>
+          <div class="module-title">Networking en Linux</div>
+          <div class="module-subtitle">SSH avanzado, tunnels, firewall y diagnóstico</div>
+        </div>
+      </div>
+      <div class="prose"><p>Networking en Linux es una habilidad transversal: la usás para debuggear conexiones de tu app, conectarte a servidores remotos, exponer servicios locales y proteger tu sistema. SSH en particular es mucho más que <code class="inline">ssh usuario@host</code>.</p></div>
+
+      <h3 class="section-title">SSH — el cuchillo suizo del developer</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><span class="code-label">SSH avanzado — más que solo conectarse</span><button class="copy-btn">copiar</button></div>
+        <pre><code><span class="tok-comment"># Generar clave SSH moderna (ed25519 es preferible a RSA)</span>
+<span class="tok-cmd">ssh-keygen</span> <span class="tok-flag">-t</span> ed25519 <span class="tok-flag">-C</span> <span class="tok-string">"tu@email.com"</span>
+<span class="tok-comment"># Guarda en ~/.ssh/id_ed25519 (privada) y ~/.ssh/id_ed25519.pub (pública)</span>
+
+<span class="tok-comment"># Copiar clave pública al servidor</span>
+<span class="tok-cmd">ssh-copy-id</span> usuario@servidor
+<span class="tok-cmd">ssh-copy-id</span> <span class="tok-flag">-i</span> ~/.ssh/id_ed25519.pub usuario@servidor
+
+<span class="tok-comment"># ~/.ssh/config — nunca más tipees flags en el comando</span>
+<span class="tok-cmd">cat</span> ~/.ssh/config
+<span class="tok-out">Host prod
+  HostName 203.0.113.10
+  User deploy
+  IdentityFile ~/.ssh/id_ed25519
+  Port 22
+
+Host dev
+  HostName 10.0.0.5
+  User ubuntu
+  IdentityFile ~/.ssh/dev_key
+  ForwardAgent yes       # pasar tu agente SSH al server remoto</span>
+
+<span class="tok-comment"># Ahora solo:</span>
+<span class="tok-cmd">ssh</span> prod                <span class="tok-comment"># usa toda la configuración de arriba</span>
+
+<span class="tok-comment"># SSH Tunnels — una de las features más potentes</span>
+
+<span class="tok-comment"># Local forwarding: acceder a un servicio remoto localmente</span>
+<span class="tok-comment"># Caso de uso: la DB de producción no es pública, pero sí el servidor</span>
+<span class="tok-cmd">ssh</span> <span class="tok-flag">-L</span> 5432:localhost:5432 prod
+<span class="tok-comment"># Ahora podés conectarte a postgres://localhost:5432 y llegas a prod</span>
+
+<span class="tok-comment"># Remote forwarding: exponer un servicio local al servidor</span>
+<span class="tok-cmd">ssh</span> <span class="tok-flag">-R</span> 8080:localhost:3000 prod
+<span class="tok-comment"># Ahora en prod, curl localhost:8080 llega a tu app local</span>
+
+<span class="tok-comment"># SSH como proxy SOCKS5</span>
+<span class="tok-cmd">ssh</span> <span class="tok-flag">-D</span> 1080 prod
+<span class="tok-comment"># Configura tu browser para usar SOCKS5 en localhost:1080</span>
+
+<span class="tok-comment"># Multiplexar conexiones SSH (más rápido)</span>
+<span class="tok-out">Host *
+  ControlMaster auto
+  ControlPath ~/.ssh/cm_%r@%h:%p
+  ControlPersist 10m</span></code></pre>
+      </div>
+
+      <h3 class="section-title">Diagnóstico de red</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><span class="code-label">herramientas para debuggear conexiones</span><button class="copy-btn">copiar</button></div>
+        <pre><code><span class="tok-comment"># Ver interfaces y IPs</span>
+<span class="tok-cmd">ip</span> addr show           <span class="tok-comment"># moderno (reemplaza ifconfig)</span>
+<span class="tok-cmd">ip</span> route show          <span class="tok-comment"># tabla de rutas</span>
+<span class="tok-cmd">ip</span> neighbor show       <span class="tok-comment"># tabla ARP</span>
+
+<span class="tok-comment"># Ver puertos abiertos y conexiones</span>
+<span class="tok-cmd">ss</span> <span class="tok-flag">-tlnp</span>               <span class="tok-comment"># TCP, listen, numérico, con proceso</span>
+<span class="tok-cmd">ss</span> <span class="tok-flag">-tunap</span>              <span class="tok-comment"># TCP+UDP, todos, con proceso</span>
+<span class="tok-cmd">lsof</span> <span class="tok-flag">-i</span> :3000          <span class="tok-comment"># qué proceso usa el puerto 3000</span>
+<span class="tok-cmd">lsof</span> <span class="tok-flag">-i</span> tcp <span class="tok-flag">-P</span>         <span class="tok-comment"># todas las conexiones TCP</span>
+
+<span class="tok-comment"># Probar conectividad</span>
+<span class="tok-cmd">ping</span> <span class="tok-flag">-c 4</span> google.com
+<span class="tok-cmd">traceroute</span> google.com  <span class="tok-comment"># ruta de paquetes (o mtr para interactivo)</span>
+<span class="tok-cmd">mtr</span> google.com         <span class="tok-comment"># traceroute + ping en tiempo real</span>
+<span class="tok-cmd">nc</span> <span class="tok-flag">-zv</span> host 443        <span class="tok-comment"># probar si el puerto está abierto</span>
+<span class="tok-cmd">curl</span> <span class="tok-flag">-v</span> https://api.ejemplo.com  <span class="tok-comment"># ver headers, TLS, redirect chain</span>
+<span class="tok-cmd">curl</span> <span class="tok-flag">-I</span> https://ejemplo.com       <span class="tok-comment"># solo headers</span>
+<span class="tok-cmd">curl</span> <span class="tok-flag">-o</span> /dev/null <span class="tok-flag">-s</span> <span class="tok-flag">-w</span> <span class="tok-string">"%{time_total}\n"</span> https://ejemplo.com  <span class="tok-comment"># latencia</span>
+
+<span class="tok-comment"># DNS</span>
+<span class="tok-cmd">dig</span> google.com          <span class="tok-comment"># consulta DNS completa</span>
+<span class="tok-cmd">dig</span> <span class="tok-flag">+short</span> google.com   <span class="tok-comment"># solo la IP</span>
+<span class="tok-cmd">nslookup</span> google.com     <span class="tok-comment"># alternativa más simple</span>
+<span class="tok-cmd">dig</span> <span class="tok-flag">-x</span> 8.8.8.8          <span class="tok-comment"># DNS inverso (IP → hostname)</span></code></pre>
+      </div>
+
+      <div class="quiz" id="q11a">
+        <div class="quiz-title">Quiz — Módulo 11</div>
+        <div class="quiz-q">Necesitás conectarte a PostgreSQL en un servidor de producción que no tiene el puerto 5432 expuesto públicamente. ¿Cuál es la solución correcta usando SSH?</div>
+        <div class="quiz-opts">
+          <button class="quiz-opt" onclick="answerQuiz('q11a',0,0,'Correcto. El SSH local forwarding (-L) crea un túnel seguro. El tráfico va: tu máquina:5433 → SSH tunnel → servidor_prod → localhost:5432. El puerto 5432 no necesita estar expuesto públicamente — el acceso va a través del túnel SSH cifrado.')">A) <code>ssh -L 5433:localhost:5432 usuario@servidor_prod</code> y luego conectarse a localhost:5433</button>
+          <button class="quiz-opt" onclick="answerQuiz('q11a',1,0,'Incorrecto. Abrir el puerto 5432 públicamente es una práctica de seguridad terrible para bases de datos. Nunca debería hacerse.')">B) Abrir el puerto 5432 en el firewall del servidor para acceso público</button>
+          <button class="quiz-opt" onclick="answerQuiz('q11a',2,0,'Incorrecto. Remote forwarding (-R) expone un servicio LOCAL en el servidor REMOTO, que es el caso opuesto al que necesitás.')">C) <code>ssh -R 5432:localhost:5432 usuario@servidor_prod</code></button>
+        </div>
+        <div class="quiz-feedback"></div>
+        <button class="quiz-reset">reintentar</button>
+      </div>
+
+      <div class="exercise">
+        <div class="exercise-label">Ejercicio práctico</div>
+        <p>Configurá tu <code class="inline">~/.ssh/config</code> con al menos un alias a un servidor (puede ser una VM local o un VPS). Luego generá una clave ed25519, copiala al servidor con <code class="inline">ssh-copy-id</code>, y verificá que podés conectarte sin contraseña. Finalmente probá el multiplexado de conexiones con <code class="inline">ControlMaster</code>.</p>
+      </div>
+    </section>
+
+    <hr class="mod-divider">
+
+    <!-- MOD 12 -->
+    <section class="module" id="mod12">
+      <div class="module-header">
+        <span class="module-number">MOD 12</span>
+        <div>
+          <div class="module-title">Dev environment: dotfiles, zsh y tmux</div>
+          <div class="module-subtitle">Un setup reproducible que podés llevar a cualquier máquina</div>
+        </div>
+      </div>
+      <div class="prose"><p>Los dotfiles son la configuración de todo tu entorno de desarrollo. Con un repositorio de dotfiles bien organizado, podés tener tu entorno idéntico en cualquier máquina en menos de 5 minutos. Es el nivel de un senior developer real.</p></div>
+
+      <h3 class="section-title">Zsh con plugins — bash pero mejor</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><span class="code-label">zsh + zinit — setup rápido</span><button class="copy-btn">copiar</button></div>
+        <pre><code><span class="tok-comment"># Instalar zsh (si no está)</span>
+<span class="tok-comment"># En Distrobox Ubuntu:</span>
+<span class="tok-cmd">sudo</span> apt install zsh
+<span class="tok-cmd">chsh</span> <span class="tok-flag">-s</span> $(which zsh)   <span class="tok-comment"># hacerlo el shell por defecto</span>
+
+<span class="tok-comment"># Instalar zinit (plugin manager)</span>
+<span class="tok-cmd">bash</span> <span class="tok-flag">-c</span> <span class="tok-string">"$(curl -fsSL https://git.io/zinit-install)"</span>
+
+<span class="tok-comment"># ~/.zshrc esencial</span>
+<span class="tok-out">### Added by Zinit
+source "$HOME/.local/share/zinit/zinit.git/zinit.zsh"
+
+# Plugins que cambian todo
+zinit light zsh-users/zsh-autosuggestions     # sugerencias de historial
+zinit light zsh-users/zsh-syntax-highlighting # colores en tiempo real
+zinit light zsh-users/zsh-completions         # completados extra
+zinit light Aloxaf/fzf-tab                    # completado con fzf
+
+# Prompt moderno
+zinit light romkatv/powerlevel10k
+
+# Aliases esenciales
+alias ll='ls -lah --color=auto'
+alias la='ls -la --color=auto'
+alias ..='cd ..'
+alias ...='cd ../..'
+alias g='git'
+alias dc='docker compose'
+alias k='kubectl'
+
+# Historial
+HISTSIZE=100000
+SAVEHIST=100000
+HISTFILE=~/.zsh_history
+setopt SHARE_HISTORY
+setopt HIST_IGNORE_DUPS</span></code></pre>
+      </div>
+
+      <h3 class="section-title">tmux — multiplexor de terminal</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><span class="code-label">tmux — múltiples terminales en una</span><button class="copy-btn">copiar</button></div>
+        <pre><code><span class="tok-comment"># Conceptos: sessions > windows > panes</span>
+<span class="tok-comment"># El prefix por defecto es Ctrl+b</span>
+
+<span class="tok-comment"># Sessiones</span>
+<span class="tok-cmd">tmux</span> new <span class="tok-flag">-s</span> trabajo         <span class="tok-comment"># nueva sesión llamada "trabajo"</span>
+<span class="tok-cmd">tmux</span> ls                      <span class="tok-comment"># listar sesiones</span>
+<span class="tok-cmd">tmux</span> attach <span class="tok-flag">-t</span> trabajo       <span class="tok-comment"># reconectar a sesión</span>
+Ctrl+b d                      <span class="tok-comment"># desconectarse (sesión sigue corriendo)</span>
+
+<span class="tok-comment"># Windows (pestañas)</span>
+Ctrl+b c                      <span class="tok-comment"># crear window</span>
+Ctrl+b ,                      <span class="tok-comment"># renombrar window</span>
+Ctrl+b n / p                  <span class="tok-comment"># siguiente / anterior</span>
+Ctrl+b 1-9                    <span class="tok-comment"># ir al window número N</span>
+
+<span class="tok-comment"># Panes (splits)</span>
+Ctrl+b %                      <span class="tok-comment"># split vertical</span>
+Ctrl+b "                      <span class="tok-comment"># split horizontal</span>
+Ctrl+b ←↑↓→                   <span class="tok-comment"># moverse entre panes</span>
+Ctrl+b z                      <span class="tok-comment"># zoom/unzoom pane</span>
+Ctrl+b x                      <span class="tok-comment"># cerrar pane</span>
+Ctrl+b {  }                   <span class="tok-comment"># intercambiar panes</span></code></pre>
+      </div>
+
+      <h3 class="section-title">Dotfiles con Git y GNU Stow</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><span class="code-label">gestionar dotfiles como un senior</span><button class="copy-btn">copiar</button></div>
+        <pre><code><span class="tok-comment"># Estructura recomendada con GNU Stow</span>
+<span class="tok-out">~/dotfiles/
+├── zsh/
+│   └── .zshrc           # se linkea a ~/.zshrc
+├── nvim/
+│   └── .config/nvim/
+│       └── init.lua     # se linkea a ~/.config/nvim/init.lua
+├── tmux/
+│   └── .tmux.conf       # se linkea a ~/.tmux.conf
+└── git/
+    └── .gitconfig       # se linkea a ~/.gitconfig</span>
+
+<span class="tok-comment"># Crear el repositorio de dotfiles</span>
+<span class="tok-cmd">mkdir</span> ~/dotfiles && <span class="tok-cmd">cd</span> ~/dotfiles
+<span class="tok-cmd">git</span> init
+
+<span class="tok-comment"># Mover config existente y crear symlinks con stow</span>
+<span class="tok-cmd">mkdir</span> <span class="tok-flag">-p</span> zsh nvim/.config/nvim tmux git
+<span class="tok-cmd">mv</span> ~/.zshrc zsh/
+<span class="tok-cmd">mv</span> ~/.config/nvim/init.lua nvim/.config/nvim/
+<span class="tok-cmd">mv</span> ~/.tmux.conf tmux/
+<span class="tok-cmd">mv</span> ~/.gitconfig git/
+
+<span class="tok-comment"># stow crea los symlinks automáticamente</span>
+<span class="tok-cmd">stow</span> zsh        <span class="tok-comment"># ~/dotfiles/zsh/.zshrc → ~/.zshrc</span>
+<span class="tok-cmd">stow</span> nvim       <span class="tok-comment"># ~/dotfiles/nvim/.config/nvim/ → ~/.config/nvim/</span>
+<span class="tok-cmd">stow</span> tmux
+<span class="tok-cmd">stow</span> git
+
+<span class="tok-comment"># Guardar en GitHub</span>
+<span class="tok-cmd">git</span> add . && <span class="tok-cmd">git</span> commit <span class="tok-flag">-m</span> <span class="tok-string">"feat: dotfiles iniciales"</span>
+<span class="tok-cmd">git</span> remote add origin git@github.com:tuusuario/dotfiles.git
+<span class="tok-cmd">git</span> push <span class="tok-flag">-u</span> origin main
+
+<span class="tok-comment"># Script de instalación en una máquina nueva</span>
+<span class="tok-cmd">cat</span> > install.sh <span class="tok-string"><<'EOF'</span>
+#!/usr/bin/env bash
+set -euo pipefail
+git clone git@github.com:tuusuario/dotfiles.git ~/dotfiles
+cd ~/dotfiles
+for dir in */; do stow "$dir"; done
+echo "✓ Dotfiles instalados"
+<span class="tok-string">EOF</span></code></pre>
+      </div>
+
+      <div class="quiz" id="q12a">
+        <div class="quiz-title">Quiz — Módulo 12</div>
+        <div class="quiz-q">¿Cuál es la ventaja de usar GNU Stow para gestionar dotfiles en vez de copiar los archivos directamente?</div>
+        <div class="quiz-opts">
+          <button class="quiz-opt" onclick="answerQuiz('q12a',0,0,'Correcto. Stow crea symlinks desde el repositorio de dotfiles a sus ubicaciones finales. Esto significa que cuando editás ~/.zshrc estás editando directamente el archivo en ~/dotfiles/zsh/.zshrc, y el cambio queda automáticamente listo para hacer commit. No necesitás copiar ni sincronizar nada.')">A) Stow crea symlinks, así que editar los archivos en su ubicación normal modifica directamente el repositorio — no hay que copiar nada</button>
+          <button class="quiz-opt" onclick="answerQuiz('q12a',1,0,'Incorrecto. Stow no encripta archivos. Para archivos con secrets (API keys, passwords) debés usar otra estrategia, como git-crypt o simplemente no commitearlos.')">B) Stow encripta los dotfiles automáticamente para que puedas subirlos a GitHub de forma segura</button>
+          <button class="quiz-opt" onclick="answerQuiz('q12a',2,0,'Incorrecto. Stow es una herramienta de gestión de symlinks y no tiene funcionalidades de sincronización en tiempo real ni notificaciones.')">C) Stow sincroniza automáticamente los cambios con GitHub en tiempo real</button>
+        </div>
+        <div class="quiz-feedback"></div>
+        <button class="quiz-reset">reintentar</button>
+      </div>
+
+      <div class="quiz" id="q12b">
+        <div class="quiz-title">Quiz — Módulo 12</div>
+        <div class="quiz-q">En tmux, si cerrás la terminal sin hacer <code>Ctrl+b d</code>, ¿qué pasa con la sesión y los procesos que corren en ella?</div>
+        <div class="quiz-opts">
+          <button class="quiz-opt" onclick="answerQuiz('q12b',0,1,'Incorrecto. Esta es la diferencia clave de tmux vs una terminal normal. Cerrar la ventana no mata los procesos dentro de una sesión tmux.')">A) La sesión se cierra y todos los procesos mueren</button>
+          <button class="quiz-opt" onclick="answerQuiz('q12b',1,1,'Correcto. Las sesiones tmux viven en el servidor tmux, que corre independientemente de tu terminal. Si cerrás la ventana es equivalente a hacer Ctrl+b d — te desconectás pero la sesión y sus procesos siguen corriendo. Podés reconectar después con tmux attach.')">B) La sesión sigue corriendo en background — podés reconectarla después con tmux attach</button>
+          <button class="quiz-opt" onclick="answerQuiz('q12b',2,1,'Incorrecto. tmux no guarda el output en un archivo por defecto. La sesión y sus procesos continúan corriendo.')">C) La sesión se pausa y el output se guarda en un archivo de log</button>
+        </div>
+        <div class="quiz-feedback"></div>
+        <button class="quiz-reset">reintentar</button>
+      </div>
+
+      <div class="exercise">
+        <div class="exercise-label">Ejercicio práctico</div>
+        <p>Creá tu repositorio de dotfiles desde cero con la estructura de Stow. Incluí al menos: zsh (con aliases y un par de plugins), tmux (con un <code class="inline">.tmux.conf</code> que cambie el prefix a <code class="inline">Ctrl+a</code>), y git (con tu nombre, email y configuraciones de rebase). Subilo a GitHub y escribí el script <code class="inline">install.sh</code>.</p>
+      </div>
+    </section>
+
+    <div class="lesson-nav">
+      <a href="fase2.html">
+        <div class="nav-dir">← fase anterior</div>
+        <div class="nav-title">Fase 2: Dominio del shell</div>
+      </a>
+      <a href="fase4.html" class="next">
+        <div class="nav-dir">siguiente fase →</div>
+        <div class="nav-title">Fase 4: Administración avanzada</div>
+      </a>
+    </div>
+  </main>
+</div>
+<script src="assets/course.js"></script>
+<script>
+function answerQuiz(id,chosen,correct,explanation){
+  const quiz=document.getElementById(id);
+  const opts=quiz.querySelectorAll('.quiz-opt');
+  const feedback=quiz.querySelector('.quiz-feedback');
+  opts.forEach(o=>o.disabled=true);
+  opts[chosen].classList.add(chosen===correct?'correct':'wrong');
+  if(chosen!==correct)opts[correct].classList.add('correct');
+  feedback.className='quiz-feedback show '+(chosen===correct?'ok':'fail');
+  feedback.textContent=(chosen===correct?'✓ Correcto. ':'✗ Incorrecto. ')+explanation;
+  document.querySelectorAll('.quiz-reset').forEach(btn=>{
+    btn.onclick=()=>{
+      const q=btn.closest('.quiz');
+      q.querySelectorAll('.quiz-opt').forEach(o=>{o.disabled=false;o.classList.remove('correct','wrong');});
+      q.querySelector('.quiz-feedback').className='quiz-feedback';
+    };
+  });
+  let cnt=0;
+  document.querySelectorAll('.quiz').forEach(q=>{if(q.querySelector('.quiz-opt[disabled]'))cnt++;});
+  const total=document.querySelectorAll('.quiz').length;
+  const bar=document.querySelector('.progress-fill');
+  if(bar)bar.style.width=Math.round((cnt/total)*100)+'%';
+  const label=document.querySelector('.sidebar .progress-bar + div');
+  if(label)label.textContent=cnt+' / '+total+' quizzes';
+}
+</script>
+</body>
+</html>
